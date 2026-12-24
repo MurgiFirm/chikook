@@ -39,36 +39,69 @@ export interface Recipe {
 }
 
 // ─────────────────────────────────────────────────────────────
-//  Built-in: Chicken Curry (converted from original cookingSteps)
+//  Built-in: Village-Style Chicken Curry
+//  Recipe by Banglar Rannaghor, written in our own words.
+//  Amounts, times and heat are theirs; nothing is filled in.
 // ─────────────────────────────────────────────────────────────
 
-export const chickenCurryRecipe: Recipe = {
-  id: "chicken-curry-builtin",
-  name: "Chicken Curry",
+export const villageChickenCurry: Recipe = {
+  id: "br-village-chicken-curry",
+  name: "Village-Style Chicken Curry",
   emoji: "🍗",
-  description: "A rich and aromatic chicken curry with whole spices, ginger, and fried potatoes.",
+  description: "Bone-in chicken and potatoes simmered with whole spices.",
+  credit: {
+    name: "Banglar Rannaghor",
+    links: [
+      { label: "Watch full video", url: "https://youtu.be/rV5geR7z7uk" },
+      { label: "Written recipe", url: "https://www.banglarrannaghor.com/post/mouthwatering-bangladeshi-village-style-chicken-curry" },
+    ],
+  },
+  video: { youtubeId: "rV5geR7z7uk", shape: "square" },
+  ingredients: [
+    { amount: "1 kg", name: "chicken, curry cut" },
+    { amount: "2 medium", name: "potatoes, in small cubes" },
+    { amount: "2 medium", name: "onions, thinly sliced" },
+    { amount: "1 tbsp", name: "garlic paste" },
+    { amount: "1 tbsp", name: "ginger paste" },
+    { amount: "4 tbsp", name: "cooking oil" },
+    { amount: "1¾ tsp", name: "salt (¼ + ½ + 1, to taste)" },
+    { amount: "1 tsp", name: "turmeric (¼ + ¾)" },
+    { amount: "½ tsp", name: "red chili powder" },
+    { amount: "1 tsp", name: "Kashmiri chili powder" },
+    { amount: "1½ tsp", name: "coriander powder" },
+    { amount: "1 tsp", name: "cumin powder" },
+    { amount: "½ tsp", name: "garam masala" },
+    { amount: "¼ tsp", name: "roasted cumin" },
+    { amount: "7", name: "cardamom pods" },
+    { amount: "2 small", name: "cinnamon sticks" },
+    { amount: "8", name: "cloves" },
+    { amount: "3 small", name: "bay leaves" },
+    { amount: "8-10", name: "black peppercorns" },
+    { amount: "2 cups", name: "hot water, as needed" },
+    { amount: "a small pinch", name: "sugar" },
+  ],
   steps: [
-    { id: 1,  emoji: "🔥", description: "Heat 4 tbsp cooking oil." },
-    { id: 2,  emoji: "🧂", description: "Add 1/4 tsp salt and 1/4 tsp turmeric to the oil." },
-    { id: 3,  emoji: "🥔", description: "Fry 2 medium potatoes (cut into chunks), then remove and set aside." },
-    { id: 4,  emoji: "🧅", description: "Add 2 medium thinly sliced onions to the oil." },
-    { id: 5,  emoji: "🌿", description: "Add 1/2 tsp salt, 7 cardamoms, 2 small cinnamon sticks, 8 cloves, 3 bay leaves, and 8-10 peppercorns. Fry until brown." },
-    { id: 6,  emoji: "🫚", description: "Add 1 tbsp ginger paste." },
-    { id: 7,  emoji: "🍗", description: "Add 1 kg chicken." },
-    { id: 8,  emoji: "🌶️", description: "Add 3/4 tsp turmeric, 1/2 tsp red chili powder, 1 tsp Kashmiri red chili, and 1 tsp salt (to taste)." },
-    { id: 9,  emoji: "⏱️", description: "Sauté for 5 minutes on medium heat.", timerDuration: 300 },
-    { id: 10, emoji: "🫕", description: "Cover and cook for 5 minutes on low heat.", timerDuration: 300 },
-    { id: 11, emoji: "🌿", description: "Uncover and add 1½ tsp coriander powder, 1 tsp cumin powder, and 1/2 tsp garam masala." },
-    { id: 12, emoji: "🔥", description: "Cover and cook for 10 minutes on low heat, stirring occasionally.", timerDuration: 600 },
-    { id: 13, emoji: "🥔", description: "Uncover and add the fried potatoes." },
-    { id: 14, emoji: "💧", description: "Pour in 2 cups hot water." },
-    { id: 15, emoji: "🫕", description: "Cover and cook for 12-15 minutes on low heat.", timerDuration: 780 },
-    { id: 16, emoji: "✅", description: "Add 1/4 tsp roasted cumin and a small pinch of sugar. Serve hot." },
+    { id: 1, emoji: "🔥", description: "Heat 4 tbsp oil. Stir in ¼ tsp salt and ¼ tsp turmeric.", clip: { start: 8, end: 19 } },
+    { id: 2, emoji: "🥔", description: "Fry the potato cubes. Take them out and keep them for step 11.", doneWhen: "light brown", clip: { start: 20, end: 29 } },
+    { id: 3, emoji: "🧅", description: "In the same pan, cook the sliced onions with ½ tsp salt.", doneWhen: "golden", clip: { start: 30, end: 37 } },
+    { id: 4, emoji: "🌿", description: "Add 7 cardamoms, 2 cinnamon sticks, 8 cloves, 3 bay leaves and 8-10 peppercorns. Keep stirring.", doneWhen: "browned and fragrant", clip: { start: 38, end: 49 } },
+    { id: 5, emoji: "🧄", description: "Splash in a little water, then stir in 1 tbsp garlic paste and 1 tbsp ginger paste for 30-40 seconds.", timerDuration: 30, timerMax: 40, clip: { start: 50, end: 57 } },
+    { id: 6, emoji: "🍗", description: "Add the chicken and mix. Add ¾ tsp turmeric, ½ tsp red chili, 1 tsp Kashmiri chili and 1 tsp salt.", clip: { start: 58, end: 83 } },
+    { id: 7, emoji: "🥘", description: "Keep stirring for 5 minutes.", timerDuration: 300, heat: "medium", clip: { start: 84, end: 89 } },
+    { id: 8, emoji: "🫕", description: "Put the lid on for 5 minutes so the chicken lets out its juices.", timerDuration: 300, heat: "low", clip: { start: 90, end: 95 } },
+    { id: 9, emoji: "🌶️", description: "Take the lid off and mix. Add 1½ tsp coriander, 1 tsp cumin and ½ tsp garam masala.", clip: { start: 106, end: 117 } },
+    { id: 10, emoji: "🫕", description: "Lid on for 10 minutes. Stir now and then.", timerDuration: 600, heat: "low", clip: { start: 118, end: 123 } },
+    { id: 11, emoji: "💧", description: "Put the potatoes back. Add up to 2 cups hot water and taste for salt.", clip: { start: 124, end: 147 } },
+    { id: 12, emoji: "🫕", description: "Lid on for 12-15 minutes.", timerDuration: 720, timerMax: 900, heat: "low", doneWhen: "the potatoes are tender (the recipe gives no separate check for the chicken)", clip: { start: 148, end: 153 } },
+    { id: 13, emoji: "✅", description: "Mix in ¼ tsp roasted cumin and a very small pinch of sugar. Serve.", clip: { start: 160, end: 173 } },
   ],
 };
 
+/** The curry older versions shipped. It was missing the garlic and had no credit. */
+export const OLD_CURRY_ID = "chicken-curry-builtin";
+
 /** Recipes that ship with the app. They are not copied into the phone's storage. */
-export const BUILTIN_RECIPES: Recipe[] = [chickenCurryRecipe];
+export const BUILTIN_RECIPES: Recipe[] = [villageChickenCurry];
 
 // ─────────────────────────────────────────────────────────────
 //  Example JSON template shown in the import screen
