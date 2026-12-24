@@ -2,8 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
 import type { CookingStep } from '../data/cookingSteps';
-import { useCookingStore } from '../store/cookingStore';
-import { Check, Clock, Lock } from 'lucide-react';
+import { startStepTimer, useCookingStore } from '../store/cookingStore';
+import { useRecipeStore } from '../store/recipeStore';
+import { timerId, useTimerStore } from '../store/timerStore';
+import { formatClock } from '../utils/time';
+import { Check, Clock, Lock, Play } from 'lucide-react';
 import TimerDisplay from './Timer/TimerDisplay';
 
 interface StepItemProps {
@@ -19,9 +22,10 @@ const iconMap: Record<string, string> = {
 };
 
 const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
-  const { toggleStep, canCompleteStep, timer } = useCookingStore();
+  const { toggleStep, canCompleteStep } = useCookingStore();
+  const recipeId = useRecipeStore((s) => s.activeRecipeId);
+  const timer = useTimerStore((s) => s.timers.find((t) => t.id === timerId(recipeId ?? '', step.id)));
   const cardRef = useRef<HTMLDivElement>(null);
-  const isActiveTimer = timer.stepId === step.id;
   const canComplete = canCompleteStep(step.id);
   const isLocked = !canComplete && !step.completed;
 
@@ -52,7 +56,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
     'step-card',
     step.completed ? 'completed' : '',
     isLocked ? 'locked' : '',
-    isActiveTimer ? 'active' : '',
+    timer ? 'active' : '',
   ].filter(Boolean).join(' ');
 
   const checkboxClass = [
@@ -96,7 +100,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
           </span>
 
           {/* M3 Suggestion chip — timer duration (hidden when timer is actively displayed inline) */}
-          {step.timerDuration && !step.completed && !isActiveTimer && (
+          {step.timerDuration && !step.completed && !timer && (
             <div className="timer-badge">
               <Clock style={{ width: 11, height: 11 }} />
               <span>{Math.floor(step.timerDuration / 60)}m</span>
@@ -125,20 +129,18 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
           )}
         </AnimatePresence>
 
-        {/* Inline timer panel */}
-        <AnimatePresence>
-          {isActiveTimer && (timer.isRunning || timer.isAlarming) && (
-            <motion.div
-              key="timer"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
-            >
-              <TimerDisplay />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {step.timerDuration && !step.completed && !timer && canComplete && (
+          <button type="button" className="timer-btn solid timer-start" onClick={() => startStepTimer(step)}>
+            <Play /> Start {formatClock(step.timerDuration)}
+          </button>
+        )}
+
+        {timer && (
+          <TimerDisplay
+            timer={timer}
+            onDone={canComplete ? () => toggleStep(step.id) : undefined}
+          />
+        )}
       </div>
     </div>
   );
