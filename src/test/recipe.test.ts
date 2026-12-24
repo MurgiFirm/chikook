@@ -83,7 +83,8 @@ describe('the library', () => {
       JSON.stringify({ state: { recipes: [stale, broken], activeRecipeId: 'r' }, version: 0 })
     );
     await useRecipeStore.persist.rehydrate();
-    expect(ids()).toEqual([builtin.id, 'r']); // the old curry is replaced by the corrected one
+    // the old curry is replaced by the corrected one, and the newer recipes appear
+    expect(ids()).toEqual([...BUILTIN_RECIPES.map((r) => r.id), 'r']);
     expect(store().getActiveRecipe()?.steps.map((s) => [s.id, s.timerDuration])).toEqual([
       [1, undefined],
       [2, undefined],
@@ -93,7 +94,7 @@ describe('the library', () => {
   it('keeps the old built-in deleted if it was deleted', async () => {
     localStorage.setItem('recipe-library', JSON.stringify({ state: { recipes: [] }, version: 0 }));
     await useRecipeStore.persist.rehydrate();
-    expect(ids()).toEqual([]);
+    expect(ids()).toEqual(BUILTIN_RECIPES.slice(1).map((r) => r.id));
   });
 });
 
@@ -122,4 +123,18 @@ it('writes times and ranges plainly', () => {
   expect(formatRange(14400)).toBe('4 h');
   expect(formatRange(720, 900)).toBe('12–15 min');
   expect(formatRange(2700, 3600)).toBe('45 min–1 h');
+});
+
+describe('built-in recipes', () => {
+  it('have their own ids, credit the source and keep every clip in order inside the video', () => {
+    const lengths: Record<string, number> = { rV5geR7z7uk: 190, wgqk0cZkv6Q: 115, CpLF2KQZdNM: 187, RVObVpUQjPE: 246, bjzd8TP8qck: 272 };
+    expect(new Set(BUILTIN_RECIPES.map((r) => r.id)).size).toBe(BUILTIN_RECIPES.length);
+    for (const recipe of BUILTIN_RECIPES) {
+      expect(recipe.credit?.links.length).toBeGreaterThan(0);
+      for (const step of recipe.steps) {
+        expect(step.clip!.end).toBeGreaterThan(step.clip!.start);
+        expect(step.clip!.end).toBeLessThanOrEqual(lengths[recipe.video!.youtubeId]);
+      }
+    }
+  });
 });
