@@ -4,10 +4,10 @@ import { gsap } from 'gsap';
 import type { CookingStep } from '../data/cookingSteps';
 import { startStepTimer, useCookingStore } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
-import { timerId, useTimerStore } from '../store/timerStore';
+import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
 import { Check, Clock, Lock, Play } from 'lucide-react';
-import TimerDisplay from './Timer/TimerDisplay';
+import { useNow } from '../hooks/useNow';
 
 interface StepItemProps {
   step: CookingStep;
@@ -26,6 +26,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
   const recipeId = useRecipeStore((s) => s.activeRecipeId);
   const timer = useTimerStore((s) => s.timers.find((t) => t.id === timerId(recipeId ?? '', step.id)));
   const cardRef = useRef<HTMLDivElement>(null);
+  const now = useNow(timer?.status === 'running');
   const canComplete = canCompleteStep(step.id);
   const isLocked = !canComplete && !step.completed;
 
@@ -100,6 +101,15 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
           </span>
 
           {/* M3 Suggestion chip — timer duration (hidden when timer is actively displayed inline) */}
+          {timer && (
+            <div className={`timer-badge live${timer.status === 'ringing' ? ' ringing' : ''}`}>
+              <Clock style={{ width: 14, height: 14 }} />
+              <span>
+                {timer.status === 'ringing' ? "Time's up" : formatClock(secondsLeft(timer, now))}
+                {timer.status === 'paused' && ' paused'}
+              </span>
+            </div>
+          )}
           {step.timerDuration && !step.completed && !timer && (
             <div className="timer-badge">
               <Clock style={{ width: 11, height: 11 }} />
@@ -133,13 +143,6 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
           <button type="button" className="timer-btn solid timer-start" onClick={() => startStepTimer(step)}>
             <Play /> Start {formatClock(step.timerDuration)}
           </button>
-        )}
-
-        {timer && (
-          <TimerDisplay
-            timer={timer}
-            onDone={canComplete ? () => toggleStep(step.id) : undefined}
-          />
         )}
       </div>
     </div>
