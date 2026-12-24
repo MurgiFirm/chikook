@@ -4,6 +4,9 @@ import { useRecipeStore } from './store/recipeStore';
 import { useTimerNotification } from './hooks/useTimerNotification';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useTheme } from './hooks/useTheme';
+import { useWakeLock } from './hooks/useWakeLock';
+import { useSettingsStore } from './store/settingsStore';
+import { useTimerStore } from './store/timerStore';
 import ProgressBar from './components/ProgressBar';
 import StepList from './components/StepList';
 import OfflineIndicator from './components/OfflineIndicator';
@@ -28,6 +31,12 @@ function App() {
 
   // Keep timers ticking
   useTimerAlerts();
+
+  // Keep the screen on while a recipe is open or a timer is counting.
+  const keepAwake = useSettingsStore((s) => s.keepAwake);
+  const counting = useTimerStore((s) => s.timers.some((t) => t.status === 'running'));
+  const awakeRefused = useWakeLock(keepAwake && (view === 'cooking' || counting));
+  const [hideAwakeNote, setHideAwakeNote] = useState(false);
 
   // Give the cooking view its own history entry, so the phone's Back button returns to the list.
   useEffect(() => {
@@ -142,6 +151,12 @@ function App() {
               <ProgressBar onGoToLibrary={handleBackToLibrary} />
             </header>
             <main>
+              {awakeRefused && !hideAwakeNote && (
+                <div className="notice" role="status">
+                  <p>Your phone won't keep the screen on (battery saver?). It may lock while you cook.</p>
+                  <button type="button" className="timer-btn" onClick={() => setHideAwakeNote(true)}>OK</button>
+                </div>
+              )}
               <div>
                 <StepList />
               </div>

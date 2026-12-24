@@ -1,7 +1,8 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen } from 'lucide-react';
+import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen, Smartphone } from 'lucide-react';
 import { useCookingStore } from '../store/cookingStore';
+import { useSettingsStore } from '../store/settingsStore';
 import { useTimerNotification } from '../hooks/useTimerNotification';
 import type { Theme } from '../hooks/useTheme';
 
@@ -48,6 +49,8 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
       onClose();
     }
   };
+
+  const { keepAwake, setKeepAwake } = useSettingsStore();
 
   const toggleSound = () => {
     const next = !soundEnabled;
@@ -118,6 +121,21 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
             {soundEnabled ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={soundEnabled} onChange={toggleSound} aria-label="Toggle sound effects" />
+        </div>
+      </div>
+
+      {/* ── Screen ── */}
+      <div className="settings-section">
+        <div className="section-header">
+          <Smartphone />
+          <h3>Keep Screen On</h3>
+        </div>
+        <p className="section-description">Stops the phone locking while a recipe is open or a timer is running</p>
+        <div className="toggle-row">
+          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+            {keepAwake ? 'On' : 'Off'}
+          </span>
+          <input type="checkbox" className="md-switch" checked={keepAwake} onChange={() => setKeepAwake(!keepAwake)} aria-label="Keep screen on" />
         </div>
       </div>
 
