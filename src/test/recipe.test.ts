@@ -73,7 +73,7 @@ describe('the library', () => {
   });
 
   it('opens a library saved by the old app', async () => {
-    const stale = { ...builtin, name: 'Old copy' };
+    const stale = { ...base, id: 'chicken-curry-builtin', name: 'Old copy' };
     const broken = {
       ...base,
       steps: [base.steps[0], { ...base.steps[0], timerDuration: -5 }],
@@ -83,7 +83,7 @@ describe('the library', () => {
       JSON.stringify({ state: { recipes: [stale, broken], activeRecipeId: 'r' }, version: 0 })
     );
     await useRecipeStore.persist.rehydrate();
-    expect(store().recipes.find((r) => r.id === builtin.id)?.name).toBe(builtin.name);
+    expect(ids()).toEqual([builtin.id, 'r']); // the old curry is replaced by the corrected one
     expect(store().getActiveRecipe()?.steps.map((s) => [s.id, s.timerDuration])).toEqual([
       [1, undefined],
       [2, undefined],
@@ -93,7 +93,26 @@ describe('the library', () => {
   it('keeps the old built-in deleted if it was deleted', async () => {
     localStorage.setItem('recipe-library', JSON.stringify({ state: { recipes: [] }, version: 0 }));
     await useRecipeStore.persist.rehydrate();
-    expect(store().hidden).toEqual(['chicken-curry-builtin']);
+    expect(ids()).toEqual([]);
+  });
+});
+
+describe('the built-in curry', () => {
+  const curry = BUILTIN_RECIPES[0];
+  const text = JSON.stringify(curry);
+
+  it('has 13 steps, the garlic, and credit with links', () => {
+    expect(curry.steps).toHaveLength(13);
+    expect(curry.ingredients).toContainEqual({ amount: '1 tbsp', name: 'garlic paste' });
+    expect(text).toContain('youtu.be/rV5geR7z7uk');
+    expect(curry.credit?.name).toBe('Banglar Rannaghor');
+  });
+
+  it('uses the source’s 12-15 minutes and gives every step a clip in order', () => {
+    expect(curry.steps[11]).toMatchObject({ timerDuration: 720, timerMax: 900 });
+    const times = curry.steps.flatMap((s) => [s.clip!.start, s.clip!.end]);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(times.at(-1)).toBeLessThanOrEqual(184);
   });
 });
 

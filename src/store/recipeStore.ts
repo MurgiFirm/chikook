@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { BUILTIN_RECIPES } from '../data/recipes';
+import { BUILTIN_RECIPES, OLD_CURRY_ID, villageChickenCurry } from '../data/recipes';
 import type { Recipe } from '../data/recipes';
 import { repairSaved } from '../data/validateRecipe';
 
@@ -81,13 +81,16 @@ export const useRecipeStore = create<RecipeLibraryStore>()(
         const old = saved as { recipes?: Recipe[]; activeRecipeId?: string | null };
         const recipes = old.recipes ?? [];
         return {
-          custom: recipes.filter((r) => !isBuiltin(r.id)).map(repairSaved),
-          hidden: recipes.some((r) => r.id === 'chicken-curry-builtin') ? [] : ['chicken-curry-builtin'],
+          // Dropping the old curry is how people who saved it get the corrected one.
+          custom: recipes.filter((r) => r.id !== OLD_CURRY_ID && !isBuiltin(r.id)).map(repairSaved),
+          hidden: recipes.some((r) => r.id === OLD_CURRY_ID) ? [] : [OLD_CURRY_ID],
           activeRecipeId: old.activeRecipeId ?? null,
         } as Saved as RecipeLibraryStore;
       },
       merge: (saved, current) => {
         const s = { custom: [], hidden: [], activeRecipeId: null, ...(saved as Partial<Saved>) };
+        // Someone who deleted the old curry doesn't get the new one pushed back.
+        s.hidden = s.hidden.map((id) => (id === OLD_CURRY_ID ? villageChickenCurry.id : id));
         return { ...current, ...s, recipes: combine(s.custom, s.hidden) };
       },
     }
