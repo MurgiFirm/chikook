@@ -85,7 +85,9 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
       ) : failed ? (
         <p className="step-clip-note">The video couldn't load here. Try the full video below.</p>
       ) : null}
-      <div ref={holder} className={`step-clip-player ${shape}`} hidden={!online || failed} />
+      <div className="step-clip-box" hidden={!online || failed}>
+        <div ref={holder} className={`step-clip-player ${shape}`} />
+      </div>
       <figcaption>
         {creditName && <span>Video: {creditName}</span>}
         <a href={`https://youtu.be/${youtubeId}?t=${start}`} target="_blank" rel="noreferrer">

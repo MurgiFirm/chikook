@@ -99,11 +99,17 @@ const TimerBar: React.FC = () => {
   // Keeps a gap under the page as tall as the bar, so it never hides the last step.
   const measure = React.useCallback((node: HTMLElement | null) => {
     if (!node) return;
-    const observer = new ResizeObserver(() => setHeight(node.offsetHeight));
+    // Cook mode sizes itself to the space left above the bar.
+    const root = document.documentElement.style;
+    const observer = new ResizeObserver(() => {
+      setHeight(node.offsetHeight);
+      root.setProperty('--timer-bar-height', `${node.offsetHeight}px`);
+    });
     observer.observe(node);
     return () => {
       observer.disconnect();
       setHeight(0);
+      root.removeProperty('--timer-bar-height');
     };
   }, []);
 
