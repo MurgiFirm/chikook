@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { Recipe, RecipeStep } from '../data/recipes';
+import { reducedMotion } from '../utils/motion';
 import { loadYouTube, type YTPlayer } from '../utils/youtube';
 
 const subscribeOnline = (changed: () => void) => {
@@ -52,7 +53,7 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
           host: 'https://www.youtube-nocookie.com',
           width: '100%',
           height: '100%',
-          playerVars: { start, end, autoplay: 1, mute: 1, playsinline: 1, rel: 0 },
+          playerVars: { start, end, autoplay: reducedMotion() ? 0 : 1, mute: 1, playsinline: 1, rel: 0 },
           events: {
             onReady: () => {
               clearTimeout(giveUp);

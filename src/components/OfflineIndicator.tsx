@@ -1,59 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { WifiOff, Wifi } from 'lucide-react';
 
+/** Says so for a few seconds when the connection drops or returns. */
 const OfflineIndicator: React.FC = () => {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [showBanner, setShowBanner] = useState(false);
+  const [note, setNote] = useState<'offline' | 'online' | null>(null);
 
   useEffect(() => {
-    const handleOnline = () => {
-      setIsOnline(true);
-      setShowBanner(true);
-      setTimeout(() => setShowBanner(false), 3000);
+    let hide: ReturnType<typeof setTimeout>;
+    const show = () => {
+      setNote(navigator.onLine ? 'online' : 'offline');
+      clearTimeout(hide);
+      hide = setTimeout(() => setNote(null), 5000);
     };
-
-    const handleOffline = () => {
-      setIsOnline(false);
-      setShowBanner(true);
-    };
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
+    window.addEventListener('online', show);
+    window.addEventListener('offline', show);
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      clearTimeout(hide);
+      window.removeEventListener('online', show);
+      window.removeEventListener('offline', show);
     };
   }, []);
 
+  // The status region stays mounted so screen readers notice what appears in it.
   return (
-    <AnimatePresence>
-      {showBanner && (
-        <motion.div
-          initial={{ opacity: 0, y: -50 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -50 }}
-          className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg flex items-center gap-2 ${
-            isOnline
-              ? 'bg-success text-white'
-              : 'bg-accent text-white'
-          }`}
-        >
-          {isOnline ? (
-            <>
-              <Wifi className="w-5 h-5" />
-              <span className="font-semibold">Back Online</span>
-            </>
-          ) : (
-            <>
-              <WifiOff className="w-5 h-5" />
-              <span className="font-semibold">You're Offline</span>
-            </>
-          )}
-        </motion.div>
+    <div role="status">
+      {note && (
+        <p className="offline-indicator">
+          {note === 'online' ? <Wifi aria-hidden="true" /> : <WifiOff aria-hidden="true" />}
+          {note === 'online' ? 'Back online' : "You're offline. Recipes and timers still work."}
+        </p>
       )}
-    </AnimatePresence>
+    </div>
   );
 };
 

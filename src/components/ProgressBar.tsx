@@ -18,7 +18,7 @@ const ProgressBar: React.FC = () => {
       </div>
 
       {/* M3 Linear Progress Indicator */}
-      <div className="progress-bar-container" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100}>
+      <div className="progress-bar-container" role="progressbar" aria-label="Cooking progress" aria-valuetext={`${completedCount} of ${totalCount} steps`} aria-valuenow={Math.round(percentage)} aria-valuemin={0} aria-valuemax={100}>
         <motion.div
           className="progress-bar-fill"
           initial={false}

@@ -4,6 +4,7 @@ import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Mo
 import { useCookingStore } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useTimerNotification } from '../hooks/useTimerNotification';
+import { useDialog } from '../hooks/useDialog';
 import type { Theme } from '../hooks/useTheme';
 
 interface SettingsProps {
@@ -17,6 +18,7 @@ interface SettingsProps {
 const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleTheme, onGoToLibrary }) => {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
+  const panel = useDialog<HTMLDivElement>(onClose);
   const resetAll = useCookingStore((state) => state.resetAll);
   const { permission, requestPermission, isSupported } = useTimerNotification();
 
@@ -50,9 +52,9 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
   if (!isOpen) return null;
 
   return (
-    <div className="settings-panel">
+    <div ref={panel} className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabIndex={-1}>
       <div className="settings-header">
-        <h2>Settings</h2>
+        <h2 id="settings-title">Settings</h2>
         <motion.button whileTap={{ scale: 0.9 }} onClick={onClose} className="close-btn" aria-label="Close settings">
           <X />
         </motion.button>
@@ -105,12 +107,12 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
           <h3>Alarm Sound</h3>
         </div>
         <p className="section-description">Beep when a timer finishes. Off: the screen still flashes up, and Android vibrates.</p>
-        <div className="toggle-row">
+        <label className="toggle-row">
           <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {alarmSound ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={alarmSound} onChange={() => setAlarmSound(!alarmSound)} aria-label="Alarm sound" />
-        </div>
+        </label>
       </div>
 
       <div className="settings-section">
@@ -119,12 +121,12 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
           <h3>Tap Sounds</h3>
         </div>
         <p className="section-description">Play a chime when you finish a step</p>
-        <div className="toggle-row">
+        <label className="toggle-row">
           <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {tapSound ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={tapSound} onChange={() => setTapSound(!tapSound)} aria-label="Tap sounds" />
-        </div>
+        </label>
       </div>
 
       {/* ── Videos ── */}
@@ -134,12 +136,12 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
           <h3>Step Videos</h3>
         </div>
         <p className="section-description">Show a short clip on the step you're cooking. Uses internet, so turn it off to save mobile data.</p>
-        <div className="toggle-row">
+        <label className="toggle-row">
           <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {showClips ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={showClips} onChange={() => setShowClips(!showClips)} aria-label="Show step videos" />
-        </div>
+        </label>
       </div>
 
       {/* ── Screen ── */}
@@ -149,12 +151,12 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
           <h3>Keep Screen On</h3>
         </div>
         <p className="section-description">Stops the phone locking while a recipe is open or a timer is running</p>
-        <div className="toggle-row">
+        <label className="toggle-row">
           <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {keepAwake ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={keepAwake} onChange={() => setKeepAwake(!keepAwake)} aria-label="Keep screen on" />
-        </div>
+        </label>
       </div>
 
       {isSupported && (
@@ -227,9 +229,9 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </motion.button>
       </div>
 
-      <div style={{ marginTop: 'auto', paddingTop: '2rem', textAlign: 'center', fontFamily: 'Roboto, sans-serif', fontSize: '0.75rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.025em' }}>
+      <div style={{ marginTop: 'auto', paddingTop: '2rem', textAlign: 'center', fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.025em' }}>
         <p>ChefTimer v1.0.0</p>
-        <p style={{ marginTop: '0.25rem', opacity: 0.7 }}>Made with heart for perfect cooking</p>
+        <p style={{ marginTop: '0.25rem' }}>Made with heart for perfect cooking</p>
       </div>
     </div>
   );
