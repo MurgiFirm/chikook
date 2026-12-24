@@ -45,7 +45,7 @@ const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSetti
   };
 
   return (
-    <div className="cook-mode">
+    <main className="cook-mode">
       <header className="cook-top">
         <button type="button" className="cook-icon-btn" onClick={onExit} aria-label="Back to recipes">
           <ArrowLeft />
@@ -69,7 +69,7 @@ const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSetti
           <Finish recipe={recipe} onExit={onExit} />
         </div>
       ) : (
-        <main className="cook-body">
+        <div className="cook-body">
           <div className="cook-text">
             <p className="cook-step">{step.description}</p>
             {step.descriptionBn && <p className="cook-step" lang="bn">{step.descriptionBn}</p>}
@@ -96,7 +96,7 @@ const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSetti
               creditName={recipe.credit?.name}
             />
           )}
-        </main>
+        </div>
       )}
 
       {step && (
@@ -113,7 +113,7 @@ const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSetti
           </button>
         </nav>
       )}
-    </div>
+    </main>
   );
 };
 

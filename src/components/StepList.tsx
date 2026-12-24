@@ -3,6 +3,7 @@ import { canTick, useSteps } from '../store/cookingStore';
 import StepItem from './StepItem';
 import RecipeInfo from './RecipeInfo';
 import Finish from './Finish';
+import { reducedMotion } from '../utils/motion';
 import { useRecipeStore } from '../store/recipeStore';
 import { AnimatePresence } from 'framer-motion';
 
@@ -19,7 +20,6 @@ const StepList: React.FC<{ onExit: () => void }> = ({ onExit }) => {
     const opening = first.current;
     first.current = false;
     if (opening && done === 0) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Wait for the cards to finish moving.
     const id = setTimeout(() => {
       const card =
@@ -27,7 +27,7 @@ const StepList: React.FC<{ onExit: () => void }> = ({ onExit }) => {
           ? list.current?.querySelector('.finish')
           : list.current?.querySelectorAll('.step-card')[current];
       // From the top, so a clip isn't left under the timer bar.
-      card?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      card?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }, 350);
     return () => {
       clearTimeout(id);

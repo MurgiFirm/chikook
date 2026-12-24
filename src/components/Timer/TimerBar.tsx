@@ -115,7 +115,14 @@ const TimerBar: React.FC = () => {
     };
   }, []);
 
-  if (timers.length === 0) return null;
+  // Read out by screen readers; present before anything rings so the change is noticed.
+  const alert = (
+    <p className="sr-only" role="alert">
+      {timers.filter((t) => t.status === 'ringing').map((t) => `Time's up: ${timerName(t)}. `).join('')}
+    </p>
+  );
+
+  if (timers.length === 0) return alert;
   const sorted = bySoonest(timers, now);
   const ringing = sorted.filter((t) => t.status === 'ringing');
   const counting = sorted.filter((t) => t.status !== 'ringing');
@@ -125,6 +132,7 @@ const TimerBar: React.FC = () => {
 
   return (
     <>
+      {alert}
       <div style={{ height }} aria-hidden="true" />
       <section ref={measure} className={`timer-bar${ringing.length ? ' ringing' : ''}`} aria-label="Timers">
         <TimerTip />

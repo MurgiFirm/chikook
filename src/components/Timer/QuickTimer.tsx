@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { useTimerStore } from '../../store/timerStore';
+import { useDialog } from '../../hooks/useDialog';
 import { formatDuration } from '../../utils/duration';
 
 const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45];
@@ -10,6 +11,8 @@ const QuickTimer: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const start = useTimerStore((s) => s.start);
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState('');
+
+  const dialog = useDialog<HTMLDivElement>(onClose);
 
   const begin = (mins: number) => {
     if (!(mins > 0)) return;
@@ -26,7 +29,7 @@ const QuickTimer: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   return (
     <div className="quick-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="quick-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-title">
+      <div ref={dialog} tabIndex={-1} className="quick-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-title">
         <div className="quick-head">
           <h2 id="quick-title">Quick timer</h2>
           <button type="button" className="cook-icon-btn" onClick={onClose} aria-label="Close">

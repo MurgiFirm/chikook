@@ -5,6 +5,7 @@ import { startStepTimer, useCookingStore, type CookingStep } from '../store/cook
 import { useRecipeStore } from '../store/recipeStore';
 import { useSettingsStore } from '../store/settingsStore';
 import StepClip from './StepClip';
+import { reducedMotion } from '../utils/motion';
 import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
 import { formatRange } from '../utils/duration';
@@ -38,7 +39,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete, current }
 
   // M3 entrance: slide up + fade
   useEffect(() => {
-    if (cardRef.current) {
+    if (cardRef.current && !reducedMotion()) {
       gsap.fromTo(
         cardRef.current,
         { y: 16, opacity: 0 },
@@ -50,7 +51,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete, current }
   const handleToggle = () => {
     if (recipeId && (canComplete || step.completed)) {
       toggleStep(recipeId, step.id);
-      if (!step.completed && cardRef.current) {
+      if (!step.completed && cardRef.current && !reducedMotion()) {
         gsap.to(cardRef.current, {
           scale: 1.03, duration: 0.15,
           yoyo: true, repeat: 1, ease: 'power2.inOut',

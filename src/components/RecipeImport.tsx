@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X, CheckCircle, AlertCircle, Upload, ChevronDown, ChevronUp, Copy, ChefHat } from 'lucide-react';
+import { useDialog } from '../hooks/useDialog';
 import { useRecipeStore } from '../store/recipeStore';
 import type { Recipe } from '../data/recipes';
 import { validateRecipe } from '../data/validateRecipe';
@@ -22,6 +23,8 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
   const [preview, setPreview] = useState<Recipe | null>(null);
   const [showExample, setShowExample] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const dialog = useDialog<HTMLDivElement>(onClose);
 
   // Auto-validate on paste with 600 ms debounce
   useEffect(() => {
@@ -66,7 +69,12 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div
+        ref={dialog}
         className="import-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="import-title"
+        tabIndex={-1}
         initial={{ opacity: 0, y: 40, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 20, scale: 0.97 }}
@@ -76,7 +84,7 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
         <div className="import-header">
           <div className="import-header-text">
             <Upload size={20} />
-            <h2>Import Recipe</h2>
+            <h2 id="import-title">Import Recipe</h2>
           </div>
           <motion.button whileTap={{ scale: 0.9 }} className="close-btn" onClick={onClose} aria-label="Close">
             <X />
@@ -116,7 +124,7 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
                 {copied ? 'Copied!' : 'Copy'}
               </motion.button>
             </div>
-            <pre className="example-json">{EXAMPLE_RECIPE_JSON}</pre>
+            <pre className="example-json" tabIndex={0} aria-label="Example recipe">{EXAMPLE_RECIPE_JSON}</pre>
             <div className="example-fields">
               <div className="field-row"><code className="field-key">"id"</code> <span>Unique string (e.g. "my-pasta-001")</span></div>
               <div className="field-row"><code className="field-key">"name"</code> <span>Display name of the dish</span></div>
@@ -135,8 +143,9 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
 
         {/* Paste area */}
         <div className="import-body">
-          <label className="import-label">Paste your recipe JSON below:</label>
+          <label className="import-label" htmlFor="import-json">Paste your recipe JSON below:</label>
           <textarea
+            id="import-json"
             className={`import-textarea${status === 'error' ? ' error' : status === 'valid' ? ' valid' : ''}`}
             value={json}
             onChange={(e) => { setJson(e.target.value); setStatus('idle'); setPreview(null); }}
