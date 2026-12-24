@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, ChefHat, Play, BookOpen } from 'lucide-react';
+import { Plus, Trash2, ChefHat, Play, BookOpen, RotateCcw } from 'lucide-react';
 import { useRecipeStore } from '../store/recipeStore';
 import { useCookingStore } from '../store/cookingStore';
 import type { Recipe } from '../data/recipes';
@@ -11,20 +11,30 @@ interface RecipeLibraryProps {
 }
 
 const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
-  const { recipes, deleteRecipe, setActiveRecipe, activeRecipeId } = useRecipeStore();
-  const loadRecipe = useCookingStore((state) => state.loadRecipe);
-  const cookingSteps = useCookingStore((state) => state.steps);
+  const { recipes, deleteRecipe, setActiveRecipe } = useRecipeStore();
+  const { progress, resetRecipe } = useCookingStore();
   const [showImport, setShowImport] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [restartConfirm, setRestartConfirm] = useState<string | null>(null);
 
   const handleCook = (recipe: Recipe) => {
     setActiveRecipe(recipe.id);
-    loadRecipe(recipe.steps);
     onStartCooking();
+  };
+
+  const handleStartOver = (id: string) => {
+    if (restartConfirm === id) {
+      resetRecipe(id);
+      setRestartConfirm(null);
+    } else {
+      setRestartConfirm(id);
+      setTimeout(() => setRestartConfirm((c) => (c === id ? null : c)), 3000);
+    }
   };
 
   const handleDelete = (id: string) => {
     if (deleteConfirm === id) {
+      resetRecipe(id);
       deleteRecipe(id);
       setDeleteConfirm(null);
     } else {
@@ -84,7 +94,11 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
               </motion.button>
             </motion.div>
           ) : (
-            recipes.map((recipe, i) => (
+            recipes.map((recipe, i) => {
+              const ticked = progress[recipe.id] ?? [];
+              const done = recipe.steps.filter((s) => ticked.includes(s.id)).length;
+              const finished = done > 0 && done === recipe.steps.length;
+              return (
               <motion.div
                 key={recipe.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -131,34 +145,37 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
                   )}
                 </div>
 
-                {/* Active recipe progress */}
-                {activeRecipeId === recipe.id && cookingSteps.length > 0 && (() => {
-                  const done = cookingSteps.filter(s => s.completed).length;
-                  const total = cookingSteps.length;
-                  const pct = Math.round((done / total) * 100);
-                  return (
-                    <div className="recipe-card-progress-wrap">
-                      <div className="recipe-card-progress">
-                        <div className="recipe-card-progress-fill" style={{ width: `${pct}%` }} />
-                      </div>
-                      <span className="recipe-progress-label">{done}/{total} steps done</span>
+                {done > 0 && (
+                  <div className="recipe-card-progress-wrap">
+                    <div className="recipe-card-progress">
+                      <div className="recipe-card-progress-fill" style={{ width: `${(done / recipe.steps.length) * 100}%` }} />
                     </div>
-                  );
-                })()}
+                    <span className="recipe-progress-label">{done} of {recipe.steps.length} steps</span>
+                  </div>
+                )}
 
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  className="recipe-cook-btn"
-                  onClick={() => handleCook(recipe)}
-                >
-                  <Play size={18} fill="currentColor" />
-                  {activeRecipeId === recipe.id && cookingSteps.some(s => s.completed)
-                    ? <span>Resume</span>
-                    : <span>Start Cooking</span>
-                  }
-                </motion.button>
+                <div className="recipe-card-actions">
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    className="recipe-cook-btn"
+                    onClick={() => {
+                      if (finished) resetRecipe(recipe.id);
+                      handleCook(recipe);
+                    }}
+                  >
+                    <Play size={18} fill="currentColor" />
+                    <span>{finished ? 'Cook Again' : done > 0 ? 'Resume' : 'Start Cooking'}</span>
+                  </motion.button>
+                  {done > 0 && !finished && (
+                    <button type="button" className="timer-btn" onClick={() => handleStartOver(recipe.id)}>
+                      <RotateCcw />
+                      {restartConfirm === recipe.id ? 'Tap again' : 'Start over'}
+                    </button>
+                  )}
+                </div>
               </motion.div>
-            ))
+              );
+            })
           )}
         </AnimatePresence>
       </div>
@@ -168,7 +185,10 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
         {showImport && (
           <RecipeImport
             onClose={() => setShowImport(false)}
-            onImported={(recipe) => handleCook(recipe)}
+            onImported={(recipe) => {
+              resetRecipe(recipe.id); // a re-imported recipe may have different steps
+              handleCook(recipe);
+            }}
           />
         )}
       </AnimatePresence>

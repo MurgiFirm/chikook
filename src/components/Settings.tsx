@@ -17,7 +17,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
-  const resetAllSteps = useCookingStore((state) => state.resetAllSteps);
+  const resetAll = useCookingStore((state) => state.resetAll);
   const { permission, requestPermission, isSupported } = useTimerNotification();
 
   useEffect(() => {
@@ -44,7 +44,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
 
   const handleReset = () => {
     if (confirm('Reset all progress? This will clear all completed steps and timers.')) {
-      resetAllSteps();
+      resetAll();
       onClose();
     }
   };

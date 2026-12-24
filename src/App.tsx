@@ -17,21 +17,35 @@ type AppView = 'library' | 'cooking';
 
 function App() {
   const [showSettings, setShowSettings] = useState(false);
-  const [view, setView] = useState<AppView>('library');
-  const [showBackConfirm, setShowBackConfirm] = useState(false);
+  // Back into the recipe that was open last time.
+  const [view, setView] = useState<AppView>(() =>
+    useRecipeStore.getState().activeRecipeId ? 'cooking' : 'library'
+  );
 
-  const { activeRecipeId, getActiveRecipe, clearActiveRecipe } = useRecipeStore();
+  const { activeRecipeId, getActiveRecipe, setActiveRecipe, clearActiveRecipe } = useRecipeStore();
   const { permission, requestPermission, isSupported } = useTimerNotification();
   const { theme, toggleTheme } = useTheme();
 
   // Keep timers ticking
   useTimerAlerts();
 
-  // Restore cooking view if a recipe was active on last visit
+  // Give the cooking view its own history entry, so the phone's Back button returns to the list.
   useEffect(() => {
-    if (activeRecipeId) setView('cooking');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (view !== 'cooking' || !activeRecipeId) return;
+    if (!history.state?.recipeId) history.pushState({ recipeId: activeRecipeId }, '');
+    else history.replaceState({ recipeId: activeRecipeId }, '');
+  }, [view, activeRecipeId]);
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const id: string | undefined = e.state?.recipeId;
+      if (id) setActiveRecipe(id);
+      else clearActiveRecipe();
+      setView(id ? 'cooking' : 'library');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [setActiveRecipe, clearActiveRecipe]);
 
   useEffect(() => {
     if (isSupported && permission === 'default') {
@@ -41,13 +55,8 @@ function App() {
 
   const handleStartCooking = () => setView('cooking');
 
-  const handleBackToLibrary = () => setShowBackConfirm(true);
-
-  const confirmGoBack = () => {
-    setShowBackConfirm(false);
-    clearActiveRecipe();
-    setView('library');
-  };
+  // Progress is saved, so leaving needs no warning.
+  const handleBackToLibrary = () => history.back();
 
   const activeRecipe = getActiveRecipe();
 
@@ -130,7 +139,7 @@ function App() {
                   </motion.button>
                 </div>
               </div>
-              <ProgressBar onGoToLibrary={confirmGoBack} />
+              <ProgressBar onGoToLibrary={handleBackToLibrary} />
             </header>
             <main>
               <div>
@@ -142,48 +151,6 @@ function App() {
       </AnimatePresence>
 
       <TimerBar />
-
-      {/* Back-to-library confirm dialog */}
-      <AnimatePresence>
-        {showBackConfirm && (
-          <motion.div
-            key="back-confirm"
-            className="confirm-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowBackConfirm(false)}
-          >
-            <motion.div
-              className="confirm-dialog"
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 12 }}
-              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p className="confirm-title">Leave cooking?</p>
-              <p className="confirm-body">Your progress is saved — you can resume any time.</p>
-              <div className="confirm-actions">
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  className="confirm-btn cancel"
-                  onClick={() => setShowBackConfirm(false)}
-                >
-                  Keep Cooking
-                </motion.button>
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  className="confirm-btn danger"
-                  onClick={confirmGoBack}
-                >
-                  Go Back
-                </motion.button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Settings Panel */}
       <AnimatePresence>
@@ -211,8 +178,7 @@ function App() {
                 onToggleTheme={toggleTheme}
                 onGoToLibrary={() => {
                   setShowSettings(false);
-                  clearActiveRecipe();
-                  setView('library');
+                  if (view === 'cooking') handleBackToLibrary();
                 }}
               />
             </motion.div>

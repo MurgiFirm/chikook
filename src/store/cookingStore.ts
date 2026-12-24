@@ -1,28 +1,40 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { cookingSteps } from '../data/cookingSteps';
-import type { CookingStep } from '../data/cookingSteps';
-import type { RecipeStep } from '../data/recipes';
+import type { Recipe } from '../data/recipes';
 import { useRecipeStore } from './recipeStore';
 import { timerId, useTimerStore } from './timerStore';
 import { playChime } from '../utils/alarm';
 
-// Helper: convert RecipeStep[] → CookingStep[] with completed = false
-function toCookingSteps(steps: RecipeStep[]): CookingStep[] {
-  return steps.map((s) => ({
+export interface CookingStep {
+  id: number;
+  description: string;
+  timerDuration?: number; // in seconds
+  completed: boolean;
+  iconType: string;
+}
+
+/** A recipe's steps with the ticked ones marked. */
+export const stepsOf = (recipe: Recipe | null | undefined, done: number[] = []): CookingStep[] =>
+  recipe?.steps.map((s) => ({
     id: s.id,
     description: s.description,
     iconType: s.emoji,
     timerDuration: s.timerDuration,
-    completed: false,
-  }));
-}
+    completed: done.includes(s.id),
+  })) ?? [];
 
-/** Starts the timer belonging to a step of the recipe being cooked. */
-export function startStepTimer(step: CookingStep) {
-  const recipe = useRecipeStore.getState().getActiveRecipe();
-  if (!recipe || !step.timerDuration) return;
-  useTimerStore.getState().start({
+/** A step can be ticked once every step before it is. */
+export const canTick = (steps: CookingStep[], stepId: number) => {
+  const index = steps.findIndex((s) => s.id === stepId);
+  return index >= 0 && steps.slice(0, index).every((s) => s.completed);
+};
+
+/** Starts the timer belonging to a step, unless it already has one. */
+export function startStepTimer(recipe: Recipe, step: CookingStep) {
+  const timers = useTimerStore.getState();
+  if (!step.timerDuration || timers.timers.some((t) => t.id === timerId(recipe.id, step.id))) return;
+  timers.start({
     recipeId: recipe.id,
     stepId: step.id,
     dish: recipe.name,
@@ -32,73 +44,84 @@ export function startStepTimer(step: CookingStep) {
 }
 
 interface CookingStore {
-  steps: CookingStep[];
-  sourceSteps: CookingStep[]; // original uncompleted steps — used for reset
-  currentStepIndex: number;
+  /** Ticked step ids, kept separately for each recipe. */
+  progress: Record<string, number[]>;
 
-  // Actions
-  loadRecipe: (steps: RecipeStep[]) => void;
-  toggleStep: (stepId: number) => void;
-  canCompleteStep: (stepId: number) => boolean;
-  resetAllSteps: () => void;
+  toggleStep: (recipeId: string, stepId: number) => void;
+  /** Start over: untick this recipe's steps and stop its timers. */
+  resetRecipe: (recipeId: string) => void;
+  resetAll: () => void;
 }
 
 export const useCookingStore = create<CookingStore>()(
   persist(
     (set, get) => ({
-      steps: cookingSteps,
-      sourceSteps: cookingSteps.map((s) => ({ ...s, completed: false })),
-      currentStepIndex: 0,
+      progress: {},
 
-      loadRecipe: (steps: RecipeStep[]) => {
-        const converted = toCookingSteps(steps);
-        useTimerStore.getState().clear();
-        set({ steps: converted, sourceSteps: converted, currentStepIndex: 0 });
-      },
-
-      canCompleteStep: (stepId: number) => {
-        const { steps } = get();
+      toggleStep: (recipeId, stepId) => {
+        const recipe = useRecipeStore.getState().recipes.find((r) => r.id === recipeId);
+        const done = get().progress[recipeId] ?? [];
+        const steps = stepsOf(recipe, done);
         const index = steps.findIndex((s) => s.id === stepId);
-        return steps.slice(0, Math.max(index, 0)).every((s) => s.completed);
-      },
+        if (!recipe || index < 0) return;
 
-      toggleStep: (stepId: number) => {
-        const { steps, canCompleteStep } = get();
-        const index = steps.findIndex((s) => s.id === stepId);
-        if (index < 0 || !canCompleteStep(stepId)) return;
-
+        // Any ticked step can be unticked; ticking goes in order.
         const completed = !steps[index].completed;
-        const updated = steps.map((s, i) => (i === index ? { ...s, completed } : s));
-        set({ steps: updated, currentStepIndex: updated.filter((s) => s.completed).length });
+        if (completed && !canTick(steps, stepId)) return;
 
-        const recipeId = useRecipeStore.getState().activeRecipeId ?? '';
-        const timers = useTimerStore.getState();
+        set({
+          progress: {
+            ...get().progress,
+            [recipeId]: completed ? [...done, stepId] : done.filter((id) => id !== stepId),
+          },
+        });
+
+        const next = steps[index + 1];
         if (completed) {
           playChime();
-          timers.remove(timerId(recipeId, stepId));
+          useTimerStore.getState().remove(timerId(recipeId, stepId));
           // The next step's timer starts by itself.
-          const next = updated[index + 1];
-          if (next && !next.completed) startStepTimer(next);
-        } else {
-          timers.removeWhere((t) => t.recipeId === recipeId && t.stepId >= stepId);
+          if (next && !next.completed) startStepTimer(recipe, next);
+        } else if (next) {
+          // Undo the timer that ticking this step started.
+          useTimerStore.getState().remove(timerId(recipeId, next.id));
         }
       },
 
-      resetAllSteps: () => {
-        useTimerStore.getState().clear();
-        set((state) => ({
-          steps: state.sourceSteps.map((step) => ({ ...step, completed: false })),
-          currentStepIndex: 0,
+      resetRecipe: (recipeId) => {
+        useTimerStore.getState().removeWhere((t) => t.recipeId === recipeId);
+        set((s) => ({
+          progress: Object.fromEntries(Object.entries(s.progress).filter(([id]) => id !== recipeId)),
         }));
+      },
+
+      resetAll: () => {
+        useTimerStore.getState().clear();
+        set({ progress: {} });
       },
     }),
     {
       name: 'cooking-storage',
-      partialize: (state) => ({
-        steps: state.steps,
-        sourceSteps: state.sourceSteps,
-        currentStepIndex: state.currentStepIndex,
-      }),
+      version: 1,
+      // Older versions kept one recipe's steps at a time.
+      migrate: (saved) => {
+        const old = saved as { steps?: { id: number; completed: boolean }[] } | null;
+        const done = old?.steps?.filter((s) => s.completed).map((s) => s.id) ?? [];
+        let recipeId: string | null = null;
+        try {
+          recipeId = JSON.parse(localStorage.getItem('recipe-library') ?? 'null')?.state?.activeRecipeId;
+        } catch {
+          // Unreadable library: nothing to attach the ticks to.
+        }
+        return { progress: recipeId && done.length ? { [recipeId]: done } : {} } as CookingStore;
+      },
     }
   )
 );
+
+/** The steps of one recipe (by default the one being cooked). */
+export function useSteps(recipeId?: string) {
+  const recipe = useRecipeStore((s) => s.recipes.find((r) => r.id === (recipeId ?? s.activeRecipeId)));
+  const done = useCookingStore((s) => s.progress[recipe?.id ?? '']);
+  return useMemo(() => stepsOf(recipe, done), [recipe, done]);
+}

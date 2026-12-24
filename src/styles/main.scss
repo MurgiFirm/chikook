@@ -1385,77 +1385,11 @@ html.light .import-status.valid {
   align-self: flex-end;
 }
 
-// ─────────────────────────────────────────────────────────────────
-// M3 CONFIRM DIALOG
-// ─────────────────────────────────────────────────────────────────
-
-.confirm-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+.recipe-card-actions {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  padding: 1.5rem;
-}
+  gap: 0.5rem;
 
-.confirm-dialog {
-  background: var(--md-surface-container-highest);
-  border-radius: 1.75rem;
-  padding: 1.5rem;
-  width: 100%;
-  max-width: 320px;
-  box-shadow: var(--md-elevation-3);
-}
-
-.confirm-title {
-  font-family: 'Roboto', sans-serif;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--md-on-surface);
-  margin: 0 0 0.5rem;
-  letter-spacing: 0;
-}
-
-.confirm-body {
-  font-family: 'Roboto', sans-serif;
-  font-size: 0.875rem;
-  color: var(--md-on-surface-variant);
-  margin: 0 0 1.25rem;
-  line-height: 1.5;
-}
-
-.confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.625rem;
-}
-
-.confirm-btn {
-  height: 40px;
-  padding: 0 1.25rem;
-  border-radius: var(--md-shape-full);
-  font-family: 'Roboto', sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.007em;
-  cursor: pointer;
-  border: none;
-  transition: box-shadow var(--md-duration-short3) var(--md-motion-standard),
-              background var(--md-duration-short3) var(--md-motion-standard);
-
-  &.cancel {
-    background: transparent;
-    color: var(--md-primary);
-    &:hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
-  }
-
-  &.danger {
-    background: var(--md-error, #b3261e);
-    color: var(--md-on-error, #fff);
-    &:hover { box-shadow: var(--md-elevation-2); }
-  }
+  .recipe-cook-btn { flex: 1; width: auto; height: 48px; }
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -1482,4 +1416,3 @@ html.light .import-status.valid {
 
   &:hover { background: color-mix(in srgb, var(--md-primary) 10%, transparent); }
 }
-

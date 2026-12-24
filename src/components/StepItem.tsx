@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
-import type { CookingStep } from '../data/cookingSteps';
-import { startStepTimer, useCookingStore } from '../store/cookingStore';
+import { startStepTimer, useCookingStore, type CookingStep } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
 import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
@@ -12,6 +11,7 @@ import { useNow } from '../hooks/useNow';
 interface StepItemProps {
   step: CookingStep;
   index: number;
+  canComplete: boolean;
 }
 
 const iconMap: Record<string, string> = {
@@ -21,13 +21,13 @@ const iconMap: Record<string, string> = {
   add: '➕', water: '💧', simmer: '♨️', finish: '✅',
 };
 
-const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
-  const { toggleStep, canCompleteStep } = useCookingStore();
-  const recipeId = useRecipeStore((s) => s.activeRecipeId);
+const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete }) => {
+  const toggleStep = useCookingStore((s) => s.toggleStep);
+  const recipe = useRecipeStore((s) => s.recipes.find((r) => r.id === s.activeRecipeId));
+  const recipeId = recipe?.id;
   const timer = useTimerStore((s) => s.timers.find((t) => t.id === timerId(recipeId ?? '', step.id)));
   const cardRef = useRef<HTMLDivElement>(null);
   const now = useNow(timer?.status === 'running');
-  const canComplete = canCompleteStep(step.id);
   const isLocked = !canComplete && !step.completed;
 
   // M3 entrance: slide up + fade
@@ -42,8 +42,8 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
   }, [index]);
 
   const handleToggle = () => {
-    if (canComplete || step.completed) {
-      toggleStep(step.id);
+    if (recipeId && (canComplete || step.completed)) {
+      toggleStep(recipeId, step.id);
       if (!step.completed && cardRef.current) {
         gsap.to(cardRef.current, {
           scale: 1.03, duration: 0.15,
@@ -140,7 +140,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index }) => {
         </AnimatePresence>
 
         {step.timerDuration && !step.completed && !timer && canComplete && (
-          <button type="button" className="timer-btn solid timer-start" onClick={() => startStepTimer(step)}>
+          <button type="button" className="timer-btn solid timer-start" onClick={() => recipe && startStepTimer(recipe, step)}>
             <Play /> Start {formatClock(step.timerDuration)}
           </button>
         )}
