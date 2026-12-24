@@ -1,107 +1,84 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useTimer } from '../../hooks/useTimer';
-import { useCookingStore } from '../../store/cookingStore';
-import { stopAlarm } from '../../utils/alarm';
-import TimerControls from './TimerControls';
-import { Clock, AlarmClock, BellRing } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AlarmClock, Check, Clock, Pause, Play, RotateCcw } from 'lucide-react';
+import { useNow } from '../../hooks/useNow';
+import { secondsLeft, useTimerStore, type Timer } from '../../store/timerStore';
+import { formatClock } from '../../utils/time';
 
-const TimerDisplay: React.FC = () => {
-  const { remainingTime, isRunning, isAlarming, stepId, duration, formatTime } = useTimer();
-  const dismissAlarm = useCookingStore((state) => state.dismissAlarm);
+interface TimerDisplayProps {
+  timer: Timer;
+  /** Tick the step. Leave out when the step can't be ticked yet. */
+  onDone?: () => void;
+}
 
-  const percentage = duration > 0 ? (remainingTime / duration) * 100 : 0;
-  const totalSeconds = Math.ceil(remainingTime);
+const TimerDisplay: React.FC<TimerDisplayProps> = ({ timer, onDone }) => {
+  const { pause, resume, restart, addTime, remove } = useTimerStore();
+  const now = useNow(timer.status === 'running');
+  const left = secondsLeft(timer, now);
+  const percentage = Math.min(100, (left / timer.duration) * 100);
 
-  const handleStopAlarm = () => {
-    stopAlarm();
-    if (stepId !== null) {
-      dismissAlarm(stepId);
-    }
-  };
-
-  return (
-    <AnimatePresence mode="wait">
-      {isAlarming ? (
-        /* ── M3 Alarm Card ─── */
-        <motion.div
-          key="alarm"
-          className="timer-display timer-alarm"
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-        >
-          <div className="alarm-body">
-            <div className="alarm-icon-wrapper">
-              <motion.div
-                style={{ transformOrigin: 'center bottom' }}
-                animate={{ rotate: [-14, 14, -10, 10, -6, 6, 0] }}
-                transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 1.2 }}
-              >
-                <AlarmClock className="alarm-icon" />
-              </motion.div>
-            </div>
-
-            <div className="alarm-text">
-              <p className="alarm-title">Time's up!</p>
-              <p className="alarm-subtitle">Stop the alarm to mark step done</p>
-            </div>
-
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={handleStopAlarm}
-              className="icon-btn alarm-stop"
-              aria-label="Stop alarm"
-            >
-              <BellRing />
-              <span>Stop Alarm</span>
-            </motion.button>
-          </div>
-        </motion.div>
-      ) : (
-        /* ── M3 Timer Card ─── */
-        <motion.div
-          key="timer"
-          className="timer-display"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
-        >
-          {/* Header row */}
-          <div className="timer-header">
-            <div className={`timer-label${isRunning ? ' running' : ''}`}>
-              <Clock />
-              <span>{isRunning ? 'Running' : 'Paused'}</span>
-            </div>
-            <TimerControls />
-          </div>
-
-          {/* M3 Display Medium — Roboto Mono time digits */}
+  if (timer.status === 'ringing') {
+    return (
+      <div className="timer-display timer-alarm">
+        <div className="alarm-body">
           <motion.div
-            key={totalSeconds}
-            initial={{ opacity: 0.7, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.1 }}
-            className="timer-value"
+            className="alarm-icon-wrapper"
+            animate={{ rotate: [-14, 14, -10, 10, -6, 6, 0] }}
+            transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 1.2 }}
           >
-            {formatTime(remainingTime)}
+            <AlarmClock className="alarm-icon" />
           </motion.div>
-
-          {/* M3 Linear Progress */}
-          <div className="timer-progress">
-            <motion.div
-              className="timer-progress-bar"
-              animate={{ width: `${percentage}%` }}
-              transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
-            />
+          <p className="alarm-title">Time's up!</p>
+          <div className="timer-actions">
+            {onDone && (
+              <button type="button" className="timer-btn solid" onClick={onDone}>
+                <Check /> Done
+              </button>
+            )}
+            <button type="button" className="timer-btn" onClick={() => addTime(timer.id, 120)}>
+              +2 min
+            </button>
+            <button type="button" className="timer-btn" onClick={() => remove(timer.id)}>
+              Stop alarm
+            </button>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
+      </div>
+    );
+  }
+
+  const paused = timer.status === 'paused';
+  return (
+    <div className="timer-display">
+      <div className="timer-header">
+        <div className={`timer-label${paused ? '' : ' running'}`}>
+          <Clock />
+          <span>{paused ? 'Paused' : 'Running'}</span>
+        </div>
+      </div>
+      <div className="timer-value" role="timer">{formatClock(left)}</div>
+      <div className="timer-progress">
+        <div className="timer-progress-bar" style={{ width: `${percentage}%` }} />
+      </div>
+      <div className="timer-actions">
+        {paused ? (
+          <button type="button" className="timer-btn solid" onClick={() => resume(timer.id)}>
+            <Play /> Resume
+          </button>
+        ) : (
+          <button type="button" className="timer-btn" onClick={() => pause(timer.id)}>
+            <Pause /> Pause
+          </button>
+        )}
+        <button type="button" className="timer-btn" onClick={() => restart(timer.id)}>
+          <RotateCcw /> Restart
+        </button>
+        <button type="button" className="timer-btn" onClick={() => addTime(timer.id, 120)}>
+          +2 min
+        </button>
+      </div>
+    </div>
   );
 };
 
 export default TimerDisplay;
-

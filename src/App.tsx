@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRecipeStore } from './store/recipeStore';
 import { useTimerNotification } from './hooks/useTimerNotification';
-import { useTimer } from './hooks/useTimer';
+import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useTheme } from './hooks/useTheme';
 import ProgressBar from './components/ProgressBar';
 import StepList from './components/StepList';
@@ -23,8 +23,8 @@ function App() {
   const { permission, requestPermission, isSupported } = useTimerNotification();
   const { theme, toggleTheme } = useTheme();
 
-  // Keep timer ticking
-  useTimer();
+  // Keep timers ticking
+  useTimerAlerts();
 
   // Restore cooking view if a recipe was active on last visit
   useEffect(() => {

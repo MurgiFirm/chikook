@@ -9,3 +9,6 @@ globalThis.localStorage = {
   key: (index: number) => [...data.keys()][index] ?? null,
   get length() { return data.size; },
 } as Storage;
+
+// Zustand persist looks for it on window.
+globalThis.window = globalThis as unknown as Window & typeof globalThis;
