@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen, Smartphone, Video } from 'lucide-react';
+import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen, Smartphone, Video, Music } from 'lucide-react';
 import { useCookingStore } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useTimerNotification } from '../hooks/useTimerNotification';
@@ -15,7 +15,6 @@ interface SettingsProps {
 }
 
 const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleTheme, onGoToLibrary }) => {
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const resetAll = useCookingStore((state) => state.resetAll);
@@ -29,11 +28,6 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
     if (window.matchMedia('(display-mode: standalone)').matches) setIsInstalled(true);
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
-
-  useEffect(() => {
-    const stored = localStorage.getItem('sound-enabled');
-    if (stored !== null) setSoundEnabled(stored === 'true');
   }, []);
 
   const handleInstall = async () => {
@@ -50,13 +44,8 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
     }
   };
 
-  const { keepAwake, setKeepAwake, showClips, setShowClips } = useSettingsStore();
-
-  const toggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    localStorage.setItem('sound-enabled', next.toString());
-  };
+  const { keepAwake, setKeepAwake, showClips, setShowClips, alarmSound, setAlarmSound, tapSound, setTapSound } =
+    useSettingsStore();
 
   if (!isOpen) return null;
 
@@ -112,15 +101,29 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
       {/* ── Sound ── */}
       <div className="settings-section">
         <div className="section-header">
-          {soundEnabled ? <Volume2 /> : <VolumeX />}
-          <h3>Sound Effects</h3>
+          {alarmSound ? <Volume2 /> : <VolumeX />}
+          <h3>Alarm Sound</h3>
         </div>
-        <p className="section-description">Play a beep when timer completes</p>
+        <p className="section-description">Beep when a timer finishes. Off: the screen still flashes up, and Android vibrates.</p>
         <div className="toggle-row">
           <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
-            {soundEnabled ? 'On' : 'Off'}
+            {alarmSound ? 'On' : 'Off'}
           </span>
-          <input type="checkbox" className="md-switch" checked={soundEnabled} onChange={toggleSound} aria-label="Toggle sound effects" />
+          <input type="checkbox" className="md-switch" checked={alarmSound} onChange={() => setAlarmSound(!alarmSound)} aria-label="Alarm sound" />
+        </div>
+      </div>
+
+      <div className="settings-section">
+        <div className="section-header">
+          <Music />
+          <h3>Tap Sounds</h3>
+        </div>
+        <p className="section-description">Play a chime when you finish a step</p>
+        <div className="toggle-row">
+          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+            {tapSound ? 'On' : 'Off'}
+          </span>
+          <input type="checkbox" className="md-switch" checked={tapSound} onChange={() => setTapSound(!tapSound)} aria-label="Tap sounds" />
         </div>
       </div>
 
@@ -165,6 +168,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
               : permission === 'denied' ? 'Notifications blocked in browser settings'
               : 'Get notified when timers complete'}
           </p>
+          <p className="section-description">Keep the app open while cooking. A locked phone may not ring.</p>
           {permission !== 'granted' && permission !== 'denied' ? (
             <motion.button whileTap={{ scale: 0.95 }} onClick={requestPermission} className="action-btn">
               <Bell style={{ width: 16, height: 16 }} />
