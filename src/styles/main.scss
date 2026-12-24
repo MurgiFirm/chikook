@@ -480,6 +480,15 @@ body {
         border-radius: var(--md-shape-full);
 
         svg { width: 12px; height: 12px; }
+
+        &.live {
+          font-size: 0.9375rem;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          gap: 0.3rem;
+        }
+
+        &.ringing { background: var(--md-error); color: var(--md-on-error); }
       }
     }
 
@@ -514,167 +523,80 @@ body {
 }
 
 // 
-// TIMER DISPLAY  M3 Outlined Card variant inside step card
-// 
-.timer-display {
-  margin-top: 0.875rem;
-  padding: 1rem;
+// TIMER BAR — fixed to the bottom of every screen
+.timer-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom));
   background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
+
+  // A ringing timer must be reachable even over an open dialog.
+  &.ringing { z-index: 2100; }
+
+  ul { list-style: none; margin: 0 auto; padding: 0; max-width: 720px; display: grid; gap: 0.625rem; }
+}
+
+.timer-summary { display: flex; align-items: center; gap: 0.75rem; }
+
+.timer-time { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+
+.timer-value {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-primary);
+}
+
+.timer-row.paused .timer-value { color: var(--md-on-surface-variant); }
+
+.timer-state { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; }
+
+.timer-what {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+  line-height: 1.3;
+
+  strong, span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  span { color: var(--md-on-surface-variant); }
+}
+
+.timer-row.ringing {
+  padding: 1rem 0.75rem;
   border-radius: var(--md-shape-lg);
-  border: 1px solid var(--md-outline-variant);
-
-  .timer-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.5rem;
-  }
-
-  .timer-label {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-
-    svg {
-      width: 16px;
-      height: 16px;
-      color: var(--md-on-surface-variant);
-      flex-shrink: 0;
-    }
-
-    span {
-      font-family: 'Roboto', sans-serif;
-      font-size: 0.6875rem;
-      font-weight: 500;
-      letter-spacing: 0.031em;
-      text-transform: uppercase;
-      color: var(--md-on-surface-variant);
-    }
-
-    &.running svg {
-      color: var(--md-primary);
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-  }
-
-  .timer-value {
-    font-family: 'Roboto Mono', 'Roboto', monospace;
-    font-size: 3rem;
-    font-weight: 300;
-    color: var(--md-primary);
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.016em;
-    line-height: 1;
-    padding: 0.5rem 0;
-  }
-
-  .timer-progress {
-    width: 100%;
-    height: 4px;
-    background: var(--md-outline-variant);
-    border-radius: 9999px;
-    overflow: hidden;
-    margin-top: 0.875rem;
-  }
-
-  .timer-progress-bar {
-    height: 100%;
-    background: var(--md-primary);
-    border-radius: 9999px;
-  }
-}
-
-//  Timer alarm state 
-.timer-alarm {
   background: var(--md-error-container);
-  border-color: var(--md-error);
+  color: var(--md-on-error-container);
+  text-align: center;
 
-  .timer-value { color: var(--md-on-error-container); }
-
-  .alarm-body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0;
-  }
-
-  .alarm-icon-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform-origin: center bottom;
-  }
-
-  .alarm-icon {
-    width: 44px;
-    height: 44px;
-    color: var(--md-on-error-container);
-    display: block;
-    flex-shrink: 0;
-  }
-
-  .alarm-title {
-    font-family: 'Roboto', sans-serif;
-    font-size: 1.375rem;
-    font-weight: 400;
-    color: var(--md-on-error-container);
-    margin-bottom: 0.25rem;
+  .timer-what { margin-top: 0.25rem; font-size: 1rem; }
+  .timer-what span { color: inherit; white-space: normal; }
+  .timer-btn { min-height: 64px; font-size: 1.125rem; }
+  .timer-btn.solid {
+    background: var(--md-error);
+    border-color: var(--md-error);
+    color: var(--md-on-error);
   }
 }
 
-// 
-// M3 ICON BUTTONS  reusable (timer controls + alarm stop)
-// 
-.icon-btn {
-  position: relative;
-  overflow: hidden;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--md-shape-full);
+.timer-alarm-title {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  cursor: pointer;
-  transition: box-shadow var(--md-duration-short3) var(--md-motion-standard),
-              background var(--md-duration-short3) var(--md-motion-standard);
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity var(--md-duration-short3) var(--md-motion-standard);
-    pointer-events: none;
-    border-radius: inherit;
-  }
-  &:hover::after { opacity: 0.08; }
-  &:active::after { opacity: 0.12; }
-  &:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
-
-  svg { width: 20px; height: 20px; position: relative; z-index: 1; }
-
-  // M3 Filled Tonal  primary action (Play)
-  &.primary {
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    width: 56px;
-    height: 56px;
-    &::after { background: var(--md-on-primary-container); }
-    svg { width: 24px; height: 24px; }
-    &:hover { box-shadow: var(--md-elevation-2); }
-  }
-
-  // M3 Standard Icon Button  secondary (Pause, Reset)
-  &.standard {
-    background: transparent;
-    color: var(--md-on-surface-variant);
-    &::after { background: var(--md-on-surface-variant); }
-    &:hover { background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent); }
-  }
+  gap: 0.625rem;
+  font-size: 2rem;
+  font-weight: 700;
 }
+
+.timer-alarm-icon { display: inline-flex; svg { width: 36px; height: 36px; } }
 
 // Timer buttons — big enough for a wet or oily finger
 .timer-actions {
@@ -713,19 +635,29 @@ body {
   }
 }
 
-.timer-start { margin-top: 0.75rem; width: 100%; }
+.timer-actions.compact {
+  margin-top: 0.5rem;
+  flex-wrap: nowrap;
 
-.timer-alarm .timer-btn.solid {
-  background: var(--md-error);
-  border-color: var(--md-error);
-  color: var(--md-on-error);
+  .timer-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0.25rem;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.8125rem;
+    border-radius: var(--md-shape-lg);
+  }
 }
+
+.timer-start { margin-top: 0.75rem; width: 100%; }
 
 // ── Theme transition — smooth color-scheme switching ─────────────────────
 .app-container,
 .app-header,
 .step-card,
-.timer-display,
+.timer-bar,
 .settings-panel,
 .progress-section,
 .step-checkbox,
@@ -769,14 +701,6 @@ body {
   .back-btn { padding: 0 0.625rem; min-width: 36px; justify-content: center; }
 
   .app-header .logo-section .logo-text h1 { font-size: 1.125rem; }
-
-  // Timer — compact on small screens
-  .timer-display {
-    padding: 0.75rem;
-
-    .timer-value { font-size: 2.5rem; }
-  }
-
 }
 
 @media (min-width: 900px) {

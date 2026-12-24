@@ -8,6 +8,7 @@ import ProgressBar from './components/ProgressBar';
 import StepList from './components/StepList';
 import OfflineIndicator from './components/OfflineIndicator';
 import Settings from './components/Settings';
+import TimerBar from './components/Timer/TimerBar';
 import RecipeLibrary from './components/RecipeLibrary';
 import { Settings as SettingsIcon, ArrowLeft } from 'lucide-react';
 import './styles/main.scss';
@@ -139,6 +140,8 @@ function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <TimerBar />
 
       {/* Back-to-library confirm dialog */}
       <AnimatePresence>
