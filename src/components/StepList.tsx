@@ -1,10 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { canTick, useSteps } from '../store/cookingStore';
 import StepItem from './StepItem';
+import RecipeInfo from './RecipeInfo';
+import { useRecipeStore } from '../store/recipeStore';
 import { AnimatePresence } from 'framer-motion';
 
 const StepList: React.FC = () => {
   const steps = useSteps();
+  const recipe = useRecipeStore((s) => s.recipes.find((r) => r.id === s.activeRecipeId));
   const list = useRef<HTMLDivElement>(null);
   const done = steps.filter((s) => s.completed).length;
   const current = steps.findIndex((s) => !s.completed);
@@ -29,6 +32,7 @@ const StepList: React.FC = () => {
 
   return (
     <div className="steps-container" ref={list}>
+      {recipe && <RecipeInfo recipe={recipe} />}
       <AnimatePresence>
         {steps.map((step, index) => (
           <StepItem key={step.id} step={step} index={index} canComplete={canTick(steps, step.id)} />

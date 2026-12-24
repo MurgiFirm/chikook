@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X, CheckCircle, AlertCircle, Upload, ChevronDown, ChevronUp, Copy, ChefHat } from 'lucide-react';
 import { useRecipeStore } from '../store/recipeStore';
-import type { Recipe, RecipeStep } from '../data/recipes';
+import type { Recipe } from '../data/recipes';
+import { validateRecipe } from '../data/validateRecipe';
 import { EXAMPLE_RECIPE_JSON } from '../data/recipes';
 
 interface RecipeImportProps {
@@ -11,50 +12,6 @@ interface RecipeImportProps {
 }
 
 type ParseStatus = 'idle' | 'valid' | 'error';
-
-// ── Validator ──────────────────────────────────────────────
-function validateRecipe(raw: unknown): { ok: true; recipe: Recipe } | { ok: false; error: string } {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    return { ok: false, error: 'Root must be a JSON object {}' };
-  }
-  const obj = raw as Record<string, unknown>;
-
-  if (typeof obj.id !== 'string' || !obj.id.trim()) return { ok: false, error: '"id" must be a non-empty string' };
-  if (typeof obj.name !== 'string' || !obj.name.trim()) return { ok: false, error: '"name" must be a non-empty string' };
-  if (typeof obj.emoji !== 'string' || !obj.emoji.trim()) return { ok: false, error: '"emoji" must be a non-empty string' };
-  if (typeof obj.description !== 'string') return { ok: false, error: '"description" must be a string' };
-  if (!Array.isArray(obj.steps) || obj.steps.length === 0) return { ok: false, error: '"steps" must be a non-empty array' };
-
-  const steps: RecipeStep[] = [];
-  for (let i = 0; i < obj.steps.length; i++) {
-    const s = obj.steps[i] as Record<string, unknown>;
-    if (typeof s !== 'object' || s === null) return { ok: false, error: `Step ${i + 1} must be an object` };
-    if (typeof s.id !== 'number') return { ok: false, error: `Step ${i + 1}: "id" must be a number` };
-    if (typeof s.description !== 'string' || !s.description.trim()) return { ok: false, error: `Step ${i + 1}: "description" must be a non-empty string` };
-    if (typeof s.emoji !== 'string' || !s.emoji.trim()) return { ok: false, error: `Step ${i + 1}: "emoji" must be a non-empty string` };
-    const timerDuration = s.timerDuration !== undefined
-      ? (typeof s.timerDuration === 'number' ? s.timerDuration : -1)
-      : undefined;
-    if (timerDuration === -1) return { ok: false, error: `Step ${i + 1}: "timerDuration" must be a number (seconds) if provided` };
-    steps.push({
-      id: s.id as number,
-      description: s.description as string,
-      emoji: s.emoji as string,
-      timerDuration: timerDuration,
-    });
-  }
-
-  return {
-    ok: true,
-    recipe: {
-      id: obj.id as string,
-      name: obj.name as string,
-      emoji: obj.emoji as string,
-      description: obj.description as string,
-      steps,
-    },
-  };
-}
 
 // ── Component ─────────────────────────────────────────────
 const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
@@ -170,6 +127,8 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
               <div className="field-row nested"><code className="field-key">"emoji"</code> <span>Emoji icon for the step</span></div>
               <div className="field-row nested"><code className="field-key">"description"</code> <span>What to do in this step</span></div>
               <div className="field-row nested"><code className="field-key">"timerDuration"</code> <span>Seconds for the timer — omit if no timer</span></div>
+              <div className="field-row"><code className="field-key">optional</code> <span>nameBn, servings, prepTime, soakTime, ingredients, credit, video</span></div>
+              <div className="field-row nested"><code className="field-key">optional</code> <span>timerMax, heat, doneWhen, descriptionBn, clip</span></div>
             </div>
           </motion.div>
         )}

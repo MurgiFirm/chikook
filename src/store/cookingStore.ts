@@ -10,6 +10,10 @@ export interface CookingStep {
   id: number;
   description: string;
   timerDuration?: number; // in seconds
+  timerMax?: number;
+  heat?: string;
+  doneWhen?: string;
+  descriptionBn?: string;
   completed: boolean;
   iconType: string;
 }
@@ -21,6 +25,10 @@ export const stepsOf = (recipe: Recipe | null | undefined, done: number[] = []):
     description: s.description,
     iconType: s.emoji,
     timerDuration: s.timerDuration,
+    timerMax: s.timerMax,
+    heat: s.heat,
+    doneWhen: s.doneWhen,
+    descriptionBn: s.descriptionBn,
     completed: done.includes(s.id),
   })) ?? [];
 

@@ -5,6 +5,7 @@ import { useNow } from '../../hooks/useNow';
 import { canTick, useCookingStore, useSteps } from '../../store/cookingStore';
 import { secondsLeft, useTimerStore, type Timer } from '../../store/timerStore';
 import { formatClock } from '../../utils/time';
+import { formatRange } from '../../utils/duration';
 
 const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
   const { pause, resume, restart, addTime, remove } = useTimerStore();
@@ -35,6 +36,9 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
           Time's up!
         </div>
         {what}
+        {step?.timerMax && step.timerDuration && (
+          <p>Check it. This step takes {formatRange(step.timerDuration, step.timerMax)}.</p>
+        )}
         <div className="timer-actions">
           {canDone && (
             <button type="button" className="timer-btn solid" onClick={() => toggleStep(timer.recipeId, timer.stepId)}>

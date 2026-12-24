@@ -1,69 +1,95 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { chickenCurryRecipe } from '../data/recipes';
+import { BUILTIN_RECIPES } from '../data/recipes';
 import type { Recipe } from '../data/recipes';
+import { repairSaved } from '../data/validateRecipe';
 
-interface RecipeLibraryStore {
-  recipes: Recipe[];
+const isBuiltin = (id: string) => BUILTIN_RECIPES.some((r) => r.id === id);
+
+/** What the library shows: the app's recipes, then your own. */
+const combine = (custom: Recipe[], hidden: string[]) => [
+  ...BUILTIN_RECIPES.filter((b) => !hidden.includes(b.id)).map((b) => custom.find((c) => c.id === b.id) ?? b),
+  ...custom.filter((c) => !isBuiltin(c.id)),
+];
+
+interface Saved {
+  /** Imported recipes. Only these are stored on the phone. */
+  custom: Recipe[];
+  /** Built-in recipes that were deleted and can be restored. */
+  hidden: string[];
   activeRecipeId: string | null;
+}
 
-  // Actions
+interface RecipeLibraryStore extends Saved {
+  recipes: Recipe[];
+
   importRecipe: (recipe: Recipe) => void;
   deleteRecipe: (id: string) => void;
+  restoreBuiltins: () => void;
   setActiveRecipe: (id: string) => void;
   clearActiveRecipe: () => void;
   getActiveRecipe: () => Recipe | null;
-  updateRecipe: (recipe: Recipe) => void;
 }
 
 export const useRecipeStore = create<RecipeLibraryStore>()(
   persist(
-    (set, get) => ({
-      // Seed with the built-in chicken curry recipe
-      recipes: [chickenCurryRecipe],
-      activeRecipeId: null,
+    (set, get) => {
+      const change = (custom: Recipe[], hidden: string[]) =>
+        set({ custom, hidden, recipes: combine(custom, hidden) });
 
-      importRecipe: (recipe: Recipe) => {
-        set((state) => {
-          // Replace if same id, otherwise append
-          const exists = state.recipes.some((r) => r.id === recipe.id);
-          return {
-            recipes: exists
-              ? state.recipes.map((r) => (r.id === recipe.id ? recipe : r))
-              : [...state.recipes, recipe],
-          };
-        });
-      },
+      return {
+        custom: [],
+        hidden: [],
+        recipes: combine([], []),
+        activeRecipeId: null,
 
-      deleteRecipe: (id: string) => {
-        set((state) => ({
-          recipes: state.recipes.filter((r) => r.id !== id),
-          activeRecipeId: state.activeRecipeId === id ? null : state.activeRecipeId,
-        }));
-      },
+        importRecipe: (recipe) => {
+          const { custom, hidden } = get();
+          const exists = custom.some((r) => r.id === recipe.id);
+          change(
+            exists ? custom.map((r) => (r.id === recipe.id ? recipe : r)) : [...custom, recipe],
+            hidden.filter((id) => id !== recipe.id)
+          );
+        },
 
-      setActiveRecipe: (id: string) => {
-        set({ activeRecipeId: id });
-      },
+        deleteRecipe: (id) => {
+          const { custom, hidden, activeRecipeId } = get();
+          // Deleting your own version of a built-in recipe brings the built-in one back.
+          const own = custom.some((r) => r.id === id);
+          change(custom.filter((r) => r.id !== id), !own && isBuiltin(id) ? [...hidden, id] : hidden);
+          if (activeRecipeId === id) set({ activeRecipeId: null });
+        },
 
-      clearActiveRecipe: () => {
-        set({ activeRecipeId: null });
-      },
+        restoreBuiltins: () => change(get().custom, []),
 
-      getActiveRecipe: () => {
-        const { recipes, activeRecipeId } = get();
-        if (!activeRecipeId) return null;
-        return recipes.find((r) => r.id === activeRecipeId) ?? null;
-      },
+        setActiveRecipe: (id) => set({ activeRecipeId: id }),
 
-      updateRecipe: (recipe: Recipe) => {
-        set((state) => ({
-          recipes: state.recipes.map((r) => (r.id === recipe.id ? recipe : r)),
-        }));
-      },
-    }),
+        clearActiveRecipe: () => set({ activeRecipeId: null }),
+
+        getActiveRecipe: () => {
+          const { recipes, activeRecipeId } = get();
+          return recipes.find((r) => r.id === activeRecipeId) ?? null;
+        },
+      };
+    },
     {
       name: 'recipe-library',
+      version: 1,
+      partialize: ({ custom, hidden, activeRecipeId }) => ({ custom, hidden, activeRecipeId }),
+      // Older versions stored every recipe, the built-in one included.
+      migrate: (saved) => {
+        const old = saved as { recipes?: Recipe[]; activeRecipeId?: string | null };
+        const recipes = old.recipes ?? [];
+        return {
+          custom: recipes.filter((r) => !isBuiltin(r.id)).map(repairSaved),
+          hidden: recipes.some((r) => r.id === 'chicken-curry-builtin') ? [] : ['chicken-curry-builtin'],
+          activeRecipeId: old.activeRecipeId ?? null,
+        } as Saved as RecipeLibraryStore;
+      },
+      merge: (saved, current) => {
+        const s = { custom: [], hidden: [], activeRecipeId: null, ...(saved as Partial<Saved>) };
+        return { ...current, ...s, recipes: combine(s.custom, s.hidden) };
+      },
     }
   )
 );

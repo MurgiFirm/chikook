@@ -1,0 +1,106 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { BUILTIN_RECIPES, EXAMPLE_RECIPE_JSON } from '../data/recipes';
+import { validateRecipe } from '../data/validateRecipe';
+import { useRecipeStore } from '../store/recipeStore';
+import { formatRange } from '../utils/duration';
+
+const base = {
+  id: 'r',
+  name: 'R',
+  emoji: 'x',
+  description: '',
+  steps: [{ id: 1, emoji: 'a', description: 'One' }],
+};
+const error = (change: object) => {
+  const result = validateRecipe({ ...base, ...change });
+  return result.ok ? null : result.error;
+};
+const step = (change: object) => error({ steps: [{ ...base.steps[0], ...change }] });
+
+describe('importing', () => {
+  it('accepts a plain recipe, the example and the built-in ones', () => {
+    expect(error({})).toBeNull();
+    expect(validateRecipe(JSON.parse(EXAMPLE_RECIPE_JSON)).ok).toBe(true);
+    for (const recipe of BUILTIN_RECIPES) expect(validateRecipe(recipe)).toEqual({ ok: true, recipe });
+  });
+
+  it('leaves unknown amounts empty', () => {
+    const result = validateRecipe({ ...base, ingredients: [{ name: 'salt', amount: '' }] });
+    expect(result.ok && result.recipe.ingredients).toEqual([{ name: 'salt' }]);
+  });
+
+  it('rejects two steps with the same number', () => {
+    expect(error({ steps: [base.steps[0], base.steps[0]] })).toContain('Two steps');
+  });
+
+  it('rejects timers of zero or less, and backwards ranges', () => {
+    expect(step({ timerDuration: -5 })).toContain('above 0');
+    expect(step({ timerDuration: 0 })).toContain('above 0');
+    expect(step({ timerDuration: '60' })).toContain('above 0');
+    expect(step({ timerDuration: 600, timerMax: 60 })).toContain('timerMax');
+  });
+
+  it('rejects clips without a video, bad videos and script links', () => {
+    expect(step({ clip: { start: 1, end: 5 } })).toContain('video');
+    expect(error({ video: { youtubeId: 'nope', shape: 'square' } })).toContain('youtubeId');
+    expect(error({ credit: { name: 'x', links: [{ label: 'x', url: 'javascript:alert(1)' }] } })).toContain('http');
+  });
+});
+
+describe('the library', () => {
+  const store = () => useRecipeStore.getState();
+  const builtin = BUILTIN_RECIPES[0];
+  const ids = () => store().recipes.map((r) => r.id);
+  const saved = () => JSON.parse(localStorage.getItem('recipe-library')!).state;
+
+  beforeEach(async () => {
+    localStorage.removeItem('recipe-library');
+    useRecipeStore.setState({ custom: [], hidden: [], activeRecipeId: null });
+    store().restoreBuiltins();
+  });
+
+  it('does not copy built-in recipes into storage', () => {
+    store().importRecipe(base);
+    expect(saved().custom.map((r: { id: string }) => r.id)).toEqual(['r']);
+    expect(saved().recipes).toBeUndefined();
+  });
+
+  it('can restore a deleted built-in recipe', () => {
+    store().deleteRecipe(builtin.id);
+    expect(ids()).not.toContain(builtin.id);
+    store().restoreBuiltins();
+    expect(ids()).toContain(builtin.id);
+  });
+
+  it('opens a library saved by the old app', async () => {
+    const stale = { ...builtin, name: 'Old copy' };
+    const broken = {
+      ...base,
+      steps: [base.steps[0], { ...base.steps[0], timerDuration: -5 }],
+    };
+    localStorage.setItem(
+      'recipe-library',
+      JSON.stringify({ state: { recipes: [stale, broken], activeRecipeId: 'r' }, version: 0 })
+    );
+    await useRecipeStore.persist.rehydrate();
+    expect(store().recipes.find((r) => r.id === builtin.id)?.name).toBe(builtin.name);
+    expect(store().getActiveRecipe()?.steps.map((s) => [s.id, s.timerDuration])).toEqual([
+      [1, undefined],
+      [2, undefined],
+    ]);
+  });
+
+  it('keeps the old built-in deleted if it was deleted', async () => {
+    localStorage.setItem('recipe-library', JSON.stringify({ state: { recipes: [] }, version: 0 }));
+    await useRecipeStore.persist.rehydrate();
+    expect(store().hidden).toEqual(['chicken-curry-builtin']);
+  });
+});
+
+it('writes times and ranges plainly', () => {
+  expect(formatRange(30)).toBe('30 s');
+  expect(formatRange(300)).toBe('5 min');
+  expect(formatRange(14400)).toBe('4 h');
+  expect(formatRange(720, 900)).toBe('12–15 min');
+  expect(formatRange(2700, 3600)).toBe('45 min–1 h');
+});
