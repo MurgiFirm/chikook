@@ -39,7 +39,7 @@ export const useTimer = () => {
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification('⏰ Timer Done!', {
             body: 'Tap "Stop Alarm" to mark the step complete.',
-            icon: '/icons/icon-192x192.png',
+            icon: `${import.meta.env.BASE_URL}icons/icon-192x192.png`,
           });
         }
       }
