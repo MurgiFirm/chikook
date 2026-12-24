@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
 import { startStepTimer, useCookingStore, type CookingStep } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
+import { useSettingsStore } from '../store/settingsStore';
+import StepClip from './StepClip';
 import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
 import { formatRange } from '../utils/duration';
@@ -13,6 +15,8 @@ interface StepItemProps {
   step: CookingStep;
   index: number;
   canComplete: boolean;
+  /** The step being cooked: the only one that shows its clip. */
+  current: boolean;
 }
 
 const iconMap: Record<string, string> = {
@@ -22,10 +26,11 @@ const iconMap: Record<string, string> = {
   add: '➕', water: '💧', simmer: '♨️', finish: '✅',
 };
 
-const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete }) => {
+const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete, current }) => {
   const toggleStep = useCookingStore((s) => s.toggleStep);
   const recipe = useRecipeStore((s) => s.recipes.find((r) => r.id === s.activeRecipeId));
   const recipeId = recipe?.id;
+  const showClips = useSettingsStore((s) => s.showClips);
   const timer = useTimerStore((s) => s.timers.find((t) => t.id === timerId(recipeId ?? '', step.id)));
   const cardRef = useRef<HTMLDivElement>(null);
   const now = useNow(timer?.status === 'running');
@@ -125,6 +130,9 @@ const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete }) => {
         </p>
 
         {step.descriptionBn && <p className="step-description" lang="bn">{step.descriptionBn}</p>}
+        {current && showClips && recipe?.video && step.clip && (
+          <StepClip video={recipe.video} clip={step.clip} creditName={recipe.credit?.name} />
+        )}
         {step.heat && <p className="step-extra"><strong>Heat:</strong> {step.heat}</p>}
         {step.doneWhen && <p className="step-extra"><strong>Done when:</strong> {step.doneWhen}</p>}
 

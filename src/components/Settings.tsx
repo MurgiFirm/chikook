@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen, Smartphone } from 'lucide-react';
+import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen, Smartphone, Video } from 'lucide-react';
 import { useCookingStore } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useTimerNotification } from '../hooks/useTimerNotification';
@@ -50,7 +50,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
     }
   };
 
-  const { keepAwake, setKeepAwake } = useSettingsStore();
+  const { keepAwake, setKeepAwake, showClips, setShowClips } = useSettingsStore();
 
   const toggleSound = () => {
     const next = !soundEnabled;
@@ -121,6 +121,21 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
             {soundEnabled ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={soundEnabled} onChange={toggleSound} aria-label="Toggle sound effects" />
+        </div>
+      </div>
+
+      {/* ── Videos ── */}
+      <div className="settings-section">
+        <div className="section-header">
+          <Video />
+          <h3>Step Videos</h3>
+        </div>
+        <p className="section-description">Show a short clip on the step you're cooking. Uses internet, so turn it off to save mobile data.</p>
+        <div className="toggle-row">
+          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+            {showClips ? 'On' : 'Off'}
+          </span>
+          <input type="checkbox" className="md-switch" checked={showClips} onChange={() => setShowClips(!showClips)} aria-label="Show step videos" />
         </div>
       </div>
 
