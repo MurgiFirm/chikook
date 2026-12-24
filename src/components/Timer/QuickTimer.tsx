@@ -6,6 +6,9 @@ import { formatDuration } from '../../utils/duration';
 
 const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45];
 
+/** Each quick timer is its own: the clock gives it an id. */
+const newId = () => Date.now();
+
 /** A timer that doesn't belong to any recipe, e.g. for the rice. */
 const QuickTimer: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const start = useTimerStore((s) => s.start);
@@ -19,7 +22,7 @@ const QuickTimer: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const duration = Math.round(mins * 60);
     start({
       recipeId: 'quick',
-      stepId: Date.now(),
+      stepId: newId(),
       dish: name.trim() || 'Quick timer',
       label: formatDuration(duration),
       duration,
