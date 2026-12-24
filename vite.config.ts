@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -7,6 +8,9 @@ const base = process.env.GITHUB_PAGES === 'true' ? '/chikook/' : '/';
 
 export default defineConfig({
   base,
+  test: {
+    setupFiles: ['./src/test/setup.ts'],
+  },
   plugins: [
     react(),
     VitePWA({
