@@ -14,6 +14,7 @@ export interface CookingStep {
   heat?: string;
   doneWhen?: string;
   descriptionBn?: string;
+  clip?: { start: number; end: number };
   completed: boolean;
   iconType: string;
 }
@@ -29,6 +30,7 @@ export const stepsOf = (recipe: Recipe | null | undefined, done: number[] = []):
     heat: s.heat,
     doneWhen: s.doneWhen,
     descriptionBn: s.descriptionBn,
+    clip: s.clip,
     completed: done.includes(s.id),
   })) ?? [];
 

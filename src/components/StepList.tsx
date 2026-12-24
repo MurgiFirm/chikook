@@ -22,7 +22,8 @@ const StepList: React.FC = () => {
     // Wait for the cards to finish moving.
     const id = setTimeout(() => {
       const card = list.current?.querySelectorAll('.step-card')[current];
-      card?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      // From the top, so a clip isn't left under the timer bar.
+      card?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }, 350);
     return () => {
       clearTimeout(id);
@@ -35,7 +36,7 @@ const StepList: React.FC = () => {
       {recipe && <RecipeInfo recipe={recipe} />}
       <AnimatePresence>
         {steps.map((step, index) => (
-          <StepItem key={step.id} step={step} index={index} canComplete={canTick(steps, step.id)} />
+          <StepItem key={step.id} step={step} index={index} canComplete={canTick(steps, step.id)} current={index === current} />
         ))}
       </AnimatePresence>
     </div>
