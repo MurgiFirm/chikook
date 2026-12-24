@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCookingStore } from '../store/cookingStore';
+import { useSteps } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
 import { ChevronLeft } from 'lucide-react';
 
@@ -9,7 +9,7 @@ interface ProgressBarProps {
 }
 
 const ProgressBar: React.FC<ProgressBarProps> = ({ onGoToLibrary }) => {
-  const steps = useCookingStore((state) => state.steps);
+  const steps = useSteps();
   const getActiveRecipe = useRecipeStore((state) => state.getActiveRecipe);
 
   const completedCount = steps.filter((s) => s.completed).length;

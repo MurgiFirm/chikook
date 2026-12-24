@@ -2,15 +2,14 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlarmClock, Check, Pause, Play, Plus, RotateCcw, Square } from 'lucide-react';
 import { useNow } from '../../hooks/useNow';
-import { useCookingStore } from '../../store/cookingStore';
-import { useRecipeStore } from '../../store/recipeStore';
+import { canTick, useCookingStore, useSteps } from '../../store/cookingStore';
 import { secondsLeft, useTimerStore, type Timer } from '../../store/timerStore';
 import { formatClock } from '../../utils/time';
 
 const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
   const { pause, resume, restart, addTime, remove } = useTimerStore();
-  const activeRecipeId = useRecipeStore((s) => s.activeRecipeId);
-  const { steps, toggleStep, canCompleteStep } = useCookingStore();
+  const toggleStep = useCookingStore((s) => s.toggleStep);
+  const steps = useSteps(timer.recipeId);
 
   const what = (
     <p className="timer-what">
@@ -21,8 +20,7 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
 
   if (timer.status === 'ringing') {
     const step = steps.find((s) => s.id === timer.stepId);
-    const canDone =
-      timer.recipeId === activeRecipeId && !!step && !step.completed && canCompleteStep(timer.stepId);
+    const canDone = !!step && !step.completed && canTick(steps, timer.stepId);
 
     return (
       <li className="timer-row ringing">
@@ -39,7 +37,7 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
         {what}
         <div className="timer-actions">
           {canDone && (
-            <button type="button" className="timer-btn solid" onClick={() => toggleStep(timer.stepId)}>
+            <button type="button" className="timer-btn solid" onClick={() => toggleStep(timer.recipeId, timer.stepId)}>
               <Check /> Done
             </button>
           )}
