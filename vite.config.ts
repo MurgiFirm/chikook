@@ -10,6 +10,7 @@ export default defineConfig({
   base,
   test: {
     setupFiles: ['./src/test/setup.ts'],
+    css: true,
   },
   plugins: [
     react(),
