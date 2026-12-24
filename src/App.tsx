@@ -9,17 +9,20 @@ import { useSettingsStore } from './store/settingsStore';
 import { useTimerStore } from './store/timerStore';
 import ProgressBar from './components/ProgressBar';
 import StepList from './components/StepList';
+import CookMode from './components/CookMode';
 import OfflineIndicator from './components/OfflineIndicator';
 import Settings from './components/Settings';
 import TimerBar from './components/Timer/TimerBar';
 import RecipeLibrary from './components/RecipeLibrary';
-import { Settings as SettingsIcon, ArrowLeft } from 'lucide-react';
+import { Settings as SettingsIcon, ArrowLeft, ChefHat } from 'lucide-react';
 import './styles/main.scss';
 
 type AppView = 'library' | 'cooking';
 
 function App() {
   const [showSettings, setShowSettings] = useState(false);
+  // Cooking starts one step at a time; the full list is a tap away.
+  const [allSteps, setAllSteps] = useState(false);
   // Back into the recipe that was open last time.
   const [view, setView] = useState<AppView>(() =>
     useRecipeStore.getState().getActiveRecipe() ? 'cooking' : 'library'
@@ -62,12 +65,22 @@ function App() {
     }
   }, [isSupported, permission, requestPermission]);
 
-  const handleStartCooking = () => setView('cooking');
+  const handleStartCooking = () => {
+    setAllSteps(false);
+    setView('cooking');
+  };
 
   // Progress is saved, so leaving needs no warning.
   const handleBackToLibrary = () => history.back();
 
   const activeRecipe = getActiveRecipe();
+
+  const awakeNote = awakeRefused && !hideAwakeNote && (
+    <div className="notice" role="status">
+      <p>Your phone won't keep the screen on (battery saver?). It may lock while you cook.</p>
+      <button type="button" className="timer-btn" onClick={() => setHideAwakeNote(true)}>OK</button>
+    </div>
+  );
 
   return (
     <div className="app-container">
@@ -118,49 +131,57 @@ function App() {
             transition={{ type: 'tween', duration: 0.22, ease: [0.2, 0, 0, 1] }}
             className="view-wrapper"
           >
-            <header className="app-header">
-              <div className="header-content">
-                <div className="logo-section">
-                  <div className="logo-emoji">{activeRecipe?.emoji ?? '🍗'}</div>
-                  <div className="logo-text">
-                    <h1>{activeRecipe?.name ?? 'Recipe'}</h1>
-                    <p>{activeRecipe ? `${activeRecipe.steps.length} steps` : ''}</p>
+            {activeRecipe && !allSteps ? (
+              <CookMode
+                recipe={activeRecipe}
+                onExit={handleBackToLibrary}
+                onAllSteps={() => setAllSteps(true)}
+                onSettings={() => setShowSettings(true)}
+                notice={awakeNote}
+              />
+            ) : (
+              <>
+                <header className="app-header">
+                  <div className="header-content">
+                    <div className="logo-section">
+                      <div className="logo-emoji">{activeRecipe?.emoji ?? '🍗'}</div>
+                      <div className="logo-text">
+                        <h1>{activeRecipe?.name ?? 'Recipe'}</h1>
+                        <p>{activeRecipe ? `${activeRecipe.steps.length} steps` : ''}</p>
+                      </div>
+                    </div>
+                    <div className="header-actions">
+                      <motion.button
+                        whileTap={{ scale: 0.9 }}
+                        onClick={handleBackToLibrary}
+                        className="back-btn"
+                        aria-label="Back to recipes"
+                      >
+                        <ArrowLeft size={18} />
+                        <span>Recipes</span>
+                      </motion.button>
+                      <motion.button
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => setShowSettings(true)}
+                        className="settings-btn"
+                        aria-label="Settings"
+                      >
+                        <SettingsIcon className="w-6 h-6" />
+                        <span>Settings</span>
+                      </motion.button>
+                    </div>
                   </div>
-                </div>
-                <div className="header-actions">
-                  <motion.button
-                    whileTap={{ scale: 0.9 }}
-                    onClick={handleBackToLibrary}
-                    className="back-btn"
-                    aria-label="Back to recipes"
-                  >
-                    <ArrowLeft size={18} />
-                    <span>Recipes</span>
-                  </motion.button>
-                  <motion.button
-                    whileTap={{ scale: 0.9 }}
-                    onClick={() => setShowSettings(true)}
-                    className="settings-btn"
-                    aria-label="Settings"
-                  >
-                    <SettingsIcon className="w-6 h-6" />
-                    <span>Settings</span>
-                  </motion.button>
-                </div>
-              </div>
-              <ProgressBar onGoToLibrary={handleBackToLibrary} />
-            </header>
-            <main>
-              {awakeRefused && !hideAwakeNote && (
-                <div className="notice" role="status">
-                  <p>Your phone won't keep the screen on (battery saver?). It may lock while you cook.</p>
-                  <button type="button" className="timer-btn" onClick={() => setHideAwakeNote(true)}>OK</button>
-                </div>
-              )}
-              <div>
-                <StepList />
-              </div>
-            </main>
+                  <ProgressBar />
+                </header>
+                <main>
+                  {awakeNote}
+                  <button type="button" className="timer-btn solid cook-enter" onClick={() => setAllSteps(false)}>
+                    <ChefHat /> One step at a time
+                  </button>
+                  <StepList onExit={handleBackToLibrary} />
+                </main>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
