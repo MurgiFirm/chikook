@@ -142,3 +142,14 @@ it('shows hours from an hour up', () => {
   expect(formatClock(299.2)).toBe('05:00');
   expect(formatClock(14400)).toBe('4:00:00');
 });
+
+describe('sound settings', () => {
+  it('start from the old single switch', async () => {
+    localStorage.clear();
+    localStorage.setItem('sound-enabled', 'false');
+    vi.resetModules();
+    const { useSettingsStore } = await import('../store/settingsStore');
+    expect(useSettingsStore.getState()).toMatchObject({ alarmSound: false, tapSound: false });
+    localStorage.removeItem('sound-enabled');
+  });
+});

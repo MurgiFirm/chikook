@@ -2,79 +2,69 @@
  * Looping alarm using Web Audio API — no audio files required.
  * Plays a repeating beep pattern until stopAlarm() is called.
  */
+import { useSettingsStore } from '../store/settingsStore';
 
-let alarmCtx: AudioContext | null = null;
+let context: AudioContext | null = null;
 let alarmIntervalId: ReturnType<typeof setInterval> | null = null;
 
-const playBeep = (ctx: AudioContext, time: number, freq: number, duration: number) => {
+/** One shared context. iPhones only let it make sound once a tap has started it. */
+function audio(): AudioContext {
+  context ??= new AudioContext();
+  if (context.state === 'suspended') context.resume().catch(() => {});
+  return context;
+}
+
+/** Call once: the first tap or key press readies sound for alarms that start later. */
+export function unlockAudioOnFirstTap() {
+  const unlock = () => {
+    try {
+      audio();
+    } catch {
+      // No Web Audio on this device.
+    }
+  };
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+}
+
+/** Safari 16.4+: "playback" sounds even with the iPhone's ring switch on silent. */
+function audioSession(type: 'playback' | 'auto') {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
+const tone = (type: OscillatorType, freq: number, start: number, duration: number, volume: number) => {
+  const ctx = audio();
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.connect(gain);
   gain.connect(ctx.destination);
-  osc.type = 'square';
+  osc.type = type;
   osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.25, time);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-  osc.start(time);
-  osc.stop(time + duration);
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  osc.start(start);
+  osc.stop(start + duration);
 };
 
-/** Play one "ding-ding" double beep burst. */
-const playBurst = (ctx: AudioContext) => {
-  const t = ctx.currentTime;
-  playBeep(ctx, t,        880, 0.18); // first beep
-  playBeep(ctx, t + 0.25, 880, 0.18); // second beep
+/** One "ding-ding" burst, plus a buzz where the phone supports it. */
+const burst = () => {
+  if ('vibrate' in navigator) navigator.vibrate([400, 200, 400]);
+  if (!useSettingsStore.getState().alarmSound) return;
+  try {
+    const t = audio().currentTime;
+    tone('square', 880, t, 0.18, 0.25);
+    tone('square', 880, t + 0.25, 0.18, 0.25);
+  } catch (e) {
+    console.warn('Web Audio alarm error:', e);
+  }
 };
 
 export const startAlarm = () => {
   stopAlarm(); // clear any previous instance
-
-  try {
-    alarmCtx = new AudioContext();
-    playBurst(alarmCtx); // immediate first burst
-    alarmIntervalId = setInterval(() => {
-      if (alarmCtx) playBurst(alarmCtx);
-    }, 900); // repeat every 0.9s
-  } catch (e) {
-    console.warn('Web Audio alarm error:', e);
-  }
-
-  // Vibrate in a repeating pattern
-  if ('vibrate' in navigator) {
-    navigator.vibrate([400, 200, 400, 200, 400, 600]);
-  }
-};
-
-/**
- * Play a satisfying chime when a cooking step is checked off.
- * Two ascending sine tones (C5 → E5) with soft bell-like decay.
- */
-export const playChime = () => {
-  if (localStorage.getItem('sound-enabled') === 'false') return;
-  try {
-    const ctx = new AudioContext();
-    const playTone = (freq: number, startTime: number, duration: number, gain: number) => {
-      const osc = ctx.createOscillator();
-      const gainNode = ctx.createGain();
-      osc.connect(gainNode);
-      gainNode.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gainNode.gain.setValueAtTime(0, startTime);
-      gainNode.gain.linearRampToValueAtTime(gain, startTime + 0.01);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-      osc.start(startTime);
-      osc.stop(startTime + duration);
-    };
-    const t = ctx.currentTime;
-    // C5 (523 Hz) then E5 (659 Hz) — pleasant ascending major-third chime
-    playTone(523.25, t,        0.55, 0.28);
-    playTone(659.25, t + 0.12, 0.6,  0.22);
-    playTone(783.99, t + 0.24, 0.7,  0.16); // G5 for a full major chord bloom
-    setTimeout(() => ctx.close().catch(() => {}), 1200);
-  } catch (e) {
-    // Web Audio not available, silently skip
-  }
+  audioSession('playback');
+  burst();
+  alarmIntervalId = setInterval(burst, 1200);
 };
 
 export const stopAlarm = () => {
@@ -82,11 +72,19 @@ export const stopAlarm = () => {
     clearInterval(alarmIntervalId);
     alarmIntervalId = null;
   }
-  if (alarmCtx) {
-    alarmCtx.close().catch(() => {});
-    alarmCtx = null;
-  }
-  if ('vibrate' in navigator) {
-    navigator.vibrate(0); // cancel vibration
+  audioSession('auto');
+  if ('vibrate' in navigator) navigator.vibrate(0);
+};
+
+/** A soft rising chime when a step is ticked. */
+export const playChime = () => {
+  if (!useSettingsStore.getState().tapSound) return;
+  try {
+    const t = audio().currentTime;
+    tone('sine', 523.25, t, 0.55, 0.28);
+    tone('sine', 659.25, t + 0.12, 0.6, 0.22);
+    tone('sine', 783.99, t + 0.24, 0.7, 0.16);
+  } catch {
+    // Web Audio not available, silently skip
   }
 };

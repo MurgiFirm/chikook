@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { timerName, useTimerStore } from '../store/timerStore';
-import { startAlarm, stopAlarm } from '../utils/alarm';
+import { startAlarm, stopAlarm, unlockAudioOnFirstTap } from '../utils/alarm';
+import { notify } from '../utils/notify';
 
 /** Run once in the app: finishes timers, and rings while any timer is ringing. */
 export function useTimerAlerts() {
   const ringing = useTimerStore((s) => s.timers.some((t) => t.status === 'ringing'));
+
+  useEffect(() => unlockAudioOnFirstTap(), []);
 
   useEffect(() => {
     const tick = () => useTimerStore.getState().tick();
@@ -33,17 +36,12 @@ export function useTimerAlerts() {
     const ids = ringingIds ? ringingIds.split('|') : [];
     const fresh = ids.filter((id) => !announced.current.has(id));
     announced.current = new Set(ids);
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
     for (const t of useTimerStore.getState().timers.filter((t) => fresh.includes(t.id))) {
-      try {
-        new Notification('⏰ Timer Done!', {
-          body: timerName(t),
-          tag: t.id,
-          icon: `${import.meta.env.BASE_URL}icons/icon-192x192.png`,
-        });
-      } catch {
-        // Android Chrome doesn't allow this constructor.
-      }
+      void notify('⏰ Timer Done!', {
+        body: timerName(t),
+        tag: t.id,
+        icon: `${import.meta.env.BASE_URL}icons/icon-192x192.png`,
+      });
     }
   }, [ringingIds]);
 }

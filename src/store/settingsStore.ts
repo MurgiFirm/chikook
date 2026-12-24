@@ -1,7 +1,16 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+// Older versions had one switch for all sounds; start both new ones from it.
+const soundWasOn = localStorage.getItem('sound-enabled') !== 'false';
+
 interface SettingsStore {
+  alarmSound: boolean;
+  setAlarmSound: (on: boolean) => void;
+  tapSound: boolean;
+  setTapSound: (on: boolean) => void;
+  timerTipSeen: boolean;
+  seeTimerTip: () => void;
   keepAwake: boolean;
   setKeepAwake: (on: boolean) => void;
   showClips: boolean;
@@ -11,6 +20,12 @@ interface SettingsStore {
 export const useSettingsStore = create<SettingsStore>()(
   persist(
     (set) => ({
+      alarmSound: soundWasOn,
+      setAlarmSound: (alarmSound) => set({ alarmSound }),
+      tapSound: soundWasOn,
+      setTapSound: (tapSound) => set({ tapSound }),
+      timerTipSeen: false,
+      seeTimerTip: () => set({ timerTipSeen: true }),
       keepAwake: true,
       setKeepAwake: (keepAwake) => set({ keepAwake }),
       showClips: true,

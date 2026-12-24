@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRecipeStore } from './store/recipeStore';
-import { useTimerNotification } from './hooks/useTimerNotification';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useTheme } from './hooks/useTheme';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -31,7 +30,6 @@ function App() {
   );
 
   const { activeRecipeId, getActiveRecipe, setActiveRecipe, clearActiveRecipe } = useRecipeStore();
-  const { permission, requestPermission, isSupported } = useTimerNotification();
   const { theme, toggleTheme } = useTheme();
 
   // Keep timers ticking
@@ -60,12 +58,6 @@ function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [setActiveRecipe, clearActiveRecipe]);
-
-  useEffect(() => {
-    if (isSupported && permission === 'default') {
-      requestPermission();
-    }
-  }, [isSupported, permission, requestPermission]);
 
   const handleStartCooking = () => {
     setAllSteps(false);

@@ -6,6 +6,7 @@ import { canTick, useCookingStore, useSteps } from '../../store/cookingStore';
 import { bySoonest, secondsLeft, timerName, useTimerStore, type Timer } from '../../store/timerStore';
 import { formatClock } from '../../utils/time';
 import { formatRange } from '../../utils/duration';
+import TimerTip from './TimerTip';
 
 const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
   const { pause, resume, restart, addTime, remove } = useTimerStore();
@@ -126,6 +127,7 @@ const TimerBar: React.FC = () => {
     <>
       <div style={{ height }} aria-hidden="true" />
       <section ref={measure} className={`timer-bar${ringing.length ? ' ringing' : ''}`} aria-label="Timers">
+        <TimerTip />
         {chips.length > 0 && (
           <div className="timer-chips" role="group" aria-label="Other timers">
             {chips.map((t) => (
