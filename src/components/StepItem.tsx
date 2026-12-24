@@ -5,6 +5,7 @@ import { startStepTimer, useCookingStore, type CookingStep } from '../store/cook
 import { useRecipeStore } from '../store/recipeStore';
 import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
+import { formatRange } from '../utils/duration';
 import { Check, Clock, Lock, Play } from 'lucide-react';
 import { useNow } from '../hooks/useNow';
 
@@ -113,7 +114,7 @@ const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete }) => {
           {step.timerDuration && !step.completed && !timer && (
             <div className="timer-badge">
               <Clock style={{ width: 11, height: 11 }} />
-              <span>{Math.floor(step.timerDuration / 60)}m</span>
+              <span>{formatRange(step.timerDuration, step.timerMax)}</span>
             </div>
           )}
         </div>
@@ -122,6 +123,10 @@ const StepItem: React.FC<StepItemProps> = ({ step, index, canComplete }) => {
         <p className={`step-description${step.completed ? ' completed' : ''}`}>
           {step.description}
         </p>
+
+        {step.descriptionBn && <p className="step-description" lang="bn">{step.descriptionBn}</p>}
+        {step.heat && <p className="step-extra"><strong>Heat:</strong> {step.heat}</p>}
+        {step.doneWhen && <p className="step-extra"><strong>Done when:</strong> {step.doneWhen}</p>}
 
         {/* Lock hint */}
         <AnimatePresence>

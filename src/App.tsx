@@ -22,7 +22,7 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   // Back into the recipe that was open last time.
   const [view, setView] = useState<AppView>(() =>
-    useRecipeStore.getState().activeRecipeId ? 'cooking' : 'library'
+    useRecipeStore.getState().getActiveRecipe() ? 'cooking' : 'library'
   );
 
   const { activeRecipeId, getActiveRecipe, setActiveRecipe, clearActiveRecipe } = useRecipeStore();

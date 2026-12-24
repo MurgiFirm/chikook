@@ -40,11 +40,12 @@ export function legacyTimers(cookingJson: string | null, libraryJson: string | n
     if (!t || t.stepId === null) return [];
     const library = JSON.parse(libraryJson ?? 'null')?.state;
     const recipeId: string = library?.activeRecipeId ?? 'unknown';
+    const saved: { id: string; name: string }[] = library?.recipes ?? library?.custom ?? [];
     const timer: Timer = {
       id: timerId(recipeId, t.stepId),
       recipeId,
       stepId: t.stepId,
-      dish: library?.recipes?.find((r: { id: string }) => r.id === recipeId)?.name ?? 'Recipe',
+      dish: saved.find((r) => r.id === recipeId)?.name ?? 'Recipe',
       label: old.steps?.find((s: { id: number }) => s.id === t.stepId)?.description ?? '',
       duration: t.duration,
       endsAt: null,

@@ -4,6 +4,7 @@ import { Plus, Trash2, ChefHat, Play, BookOpen, RotateCcw } from 'lucide-react';
 import { useRecipeStore } from '../store/recipeStore';
 import { useCookingStore } from '../store/cookingStore';
 import type { Recipe } from '../data/recipes';
+import { formatDuration } from '../utils/duration';
 import RecipeImport from './RecipeImport';
 
 interface RecipeLibraryProps {
@@ -11,7 +12,7 @@ interface RecipeLibraryProps {
 }
 
 const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
-  const { recipes, deleteRecipe, setActiveRecipe } = useRecipeStore();
+  const { recipes, hidden, restoreBuiltins, deleteRecipe, setActiveRecipe } = useRecipeStore();
   const { progress, resetRecipe } = useCookingStore();
   const [showImport, setShowImport] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -46,7 +47,7 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
 
   const totalSteps = (r: Recipe) => r.steps.length;
   const timerSteps = (r: Recipe) => r.steps.filter((s) => s.timerDuration && s.timerDuration > 0).length;
-  const cookTimeMins = (r: Recipe) => Math.round(r.steps.reduce((a, s) => a + (s.timerDuration ?? 0), 0) / 60);
+  const timedSeconds = (r: Recipe) => r.steps.reduce((a, s) => a + (s.timerDuration ?? 0), 0);
 
   return (
     <div className="recipe-library">
@@ -124,6 +125,7 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
                 <div className="recipe-card-body">
                   <h2 className="recipe-card-name">{recipe.name}</h2>
                   <p className="recipe-card-desc">{recipe.description}</p>
+                  {recipe.credit && <p className="recipe-card-credit">Recipe by {recipe.credit.name}</p>}
                 </div>
 
                 <div className="recipe-card-meta">
@@ -137,10 +139,10 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
                       {timerSteps(recipe)} timer{timerSteps(recipe) !== 1 ? 's' : ''}
                     </span>
                   )}
-                  {cookTimeMins(recipe) > 0 && (
+                  {timedSeconds(recipe) > 0 && (
                     <span className="recipe-meta-pill">
                       <span className="meta-dot time-dot" />
-                      ~{cookTimeMins(recipe)}m
+                      {formatDuration(timedSeconds(recipe))} timed
                     </span>
                   )}
                 </div>
@@ -179,6 +181,12 @@ const RecipeLibrary: React.FC<RecipeLibraryProps> = ({ onStartCooking }) => {
           )}
         </AnimatePresence>
       </div>
+
+      {hidden.length > 0 && (
+        <button type="button" className="timer-btn restore-btn" onClick={restoreBuiltins}>
+          <RotateCcw /> Restore deleted recipe{hidden.length > 1 ? 's' : ''}
+        </button>
+      )}
 
       {/* Import Modal */}
       <AnimatePresence>

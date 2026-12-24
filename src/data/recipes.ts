@@ -1,13 +1,27 @@
 // ─────────────────────────────────────────────────────────────
 //  Recipe data types
+//  Everything optional stays empty when the source doesn't say.
 // ─────────────────────────────────────────────────────────────
 
 export interface RecipeStep {
   id: number;
   description: string;
   emoji: string;
-  timerDuration?: number; // seconds, omit or 0 if no timer
+  timerDuration?: number; // seconds; omit if no timer
+  timerMax?: number;      // top of a range such as 12-15 minutes, in seconds
+  heat?: string;          // e.g. "medium-low"
+  doneWhen?: string;      // what to look for
+  descriptionBn?: string;
+  clip?: { start: number; end: number }; // seconds into the recipe's video
 }
+
+export interface Ingredient {
+  name: string;
+  amount?: string;
+  nameBn?: string;
+}
+
+export type VideoShape = 'vertical' | 'square' | 'wide';
 
 export interface Recipe {
   id: string;          // unique string, e.g. "chicken-curry-001"
@@ -15,6 +29,13 @@ export interface Recipe {
   emoji: string;       // single emoji representing the dish
   description: string; // short description shown on the recipe card
   steps: RecipeStep[];
+  nameBn?: string;
+  servings?: string;
+  prepTime?: string;
+  soakTime?: string;
+  ingredients?: Ingredient[];
+  credit?: { name: string; links: { label: string; url: string }[] };
+  video?: { youtubeId: string; shape: VideoShape };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -46,6 +67,9 @@ export const chickenCurryRecipe: Recipe = {
   ],
 };
 
+/** Recipes that ship with the app. They are not copied into the phone's storage. */
+export const BUILTIN_RECIPES: Recipe[] = [chickenCurryRecipe];
+
 // ─────────────────────────────────────────────────────────────
 //  Example JSON template shown in the import screen
 // ─────────────────────────────────────────────────────────────
@@ -55,34 +79,31 @@ export const EXAMPLE_RECIPE_JSON = `{
   "name": "Creamy Pasta",
   "emoji": "🍝",
   "description": "Quick and creamy garlic pasta ready in 20 minutes.",
+  "servings": "2",
+  "ingredients": [
+    { "name": "pasta", "amount": "250 g" },
+    { "name": "garlic cloves", "amount": "4" },
+    { "name": "salt" }
+  ],
   "steps": [
     {
       "id": 1,
       "emoji": "💧",
-      "description": "Boil a large pot of salted water."
+      "description": "Boil a large pot of salted water.",
+      "heat": "high"
     },
     {
       "id": 2,
       "emoji": "🍝",
-      "description": "Cook 250g pasta until al dente.",
-      "timerDuration": 480
+      "description": "Cook the pasta.",
+      "timerDuration": 480,
+      "timerMax": 600,
+      "doneWhen": "it still has a little bite"
     },
     {
       "id": 3,
-      "emoji": "🧄",
-      "description": "Sauté 4 minced garlic cloves in 2 tbsp butter for 1 minute.",
-      "timerDuration": 60
-    },
-    {
-      "id": 4,
-      "emoji": "🍶",
-      "description": "Add 200ml heavy cream and simmer for 3 minutes.",
-      "timerDuration": 180
-    },
-    {
-      "id": 5,
       "emoji": "🧀",
-      "description": "Toss drained pasta with the sauce and grated parmesan. Serve immediately."
+      "description": "Toss with butter, garlic and parmesan. Serve immediately."
     }
   ]
 }`;
