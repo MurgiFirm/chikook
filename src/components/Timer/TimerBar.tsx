@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { AlarmClock, Check, Pause, Play, Plus, RotateCcw, Square } from 'lucide-react';
 import { useNow } from '../../hooks/useNow';
 import { canTick, useCookingStore, useSteps } from '../../store/cookingStore';
-import { secondsLeft, useTimerStore, type Timer } from '../../store/timerStore';
+import { bySoonest, secondsLeft, timerName, useTimerStore, type Timer } from '../../store/timerStore';
 import { formatClock } from '../../utils/time';
 import { formatRange } from '../../utils/duration';
 
@@ -14,7 +14,7 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
 
   const what = (
     <p className="timer-what">
-      <strong>{timer.dish} · Step {timer.stepId}</strong>
+      <strong>{timerName(timer)}</strong>
       <span>{timer.label}</span>
     </p>
   );
@@ -95,6 +95,7 @@ const TimerBar: React.FC = () => {
   const timers = useTimerStore((s) => s.timers);
   const now = useNow(timers.some((t) => t.status === 'running'));
   const [height, setHeight] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
 
   // Keeps a gap under the page as tall as the bar, so it never hides the last step.
   const measure = React.useCallback((node: HTMLElement | null) => {
@@ -114,16 +115,39 @@ const TimerBar: React.FC = () => {
   }, []);
 
   if (timers.length === 0) return null;
-  const ringing = timers.some((t) => t.status === 'ringing');
+  const sorted = bySoonest(timers, now);
+  const ringing = sorted.filter((t) => t.status === 'ringing');
+  const counting = sorted.filter((t) => t.status !== 'ringing');
+  // One counting timer gets the big controls; the rest are chips to switch to.
+  const shown = counting.find((t) => t.id === picked) ?? (ringing.length ? undefined : counting[0]);
+  const chips = ringing.length ? counting : counting.length > 1 ? counting : [];
 
   return (
     <>
       <div style={{ height }} aria-hidden="true" />
-      <section ref={measure} className={`timer-bar${ringing ? ' ringing' : ''}`} aria-label="Timers">
-        <ul>
-          {timers.map((t) => (
+      <section ref={measure} className={`timer-bar${ringing.length ? ' ringing' : ''}`} aria-label="Timers">
+        {chips.length > 0 && (
+          <div className="timer-chips" role="group" aria-label="Other timers">
+            {chips.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className="timer-chip"
+                aria-pressed={t.id === shown?.id}
+                onClick={() => setPicked(t.id)}
+              >
+                <strong>{formatClock(secondsLeft(t, now))}</strong>
+                {/* Step first: a long dish name gets cut off, the number must not. */}
+                <span>{t.recipeId === 'quick' ? t.dish : `Step ${t.stepId} · ${t.dish}`}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <ul className={ringing.length > 1 ? 'several' : undefined}>
+          {ringing.map((t) => (
             <TimerRow key={t.id} timer={t} now={now} />
           ))}
+          {shown && <TimerRow key={shown.id} timer={shown} now={now} />}
         </ul>
       </section>
     </>

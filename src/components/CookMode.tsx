@@ -14,10 +14,11 @@ interface CookModeProps {
   onAllSteps: () => void;
   onSettings: () => void;
   notice?: React.ReactNode;
+  quickTimer: React.ReactNode;
 }
 
 /** One step filling the screen, to be read from across the counter. */
-const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSettings, notice }) => {
+const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSettings, notice, quickTimer }) => {
   const steps = useSteps(recipe.id);
   const toggleStep = useCookingStore((s) => s.toggleStep);
   const showClips = useSettingsStore((s) => s.showClips);
@@ -49,9 +50,10 @@ const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSetti
         <button type="button" className="cook-icon-btn" onClick={onExit} aria-label="Back to recipes">
           <ArrowLeft />
         </button>
-        <h1 className="cook-count">
-          {step ? `Step ${index + 1} of ${steps.length}` : 'Done'}
+        <h1 className="cook-count" aria-label={step ? `Step ${index + 1} of ${steps.length}` : 'Done'}>
+          {step ? `${index + 1} / ${steps.length}` : 'Done'}
         </h1>
+        {quickTimer}
         <button type="button" className="timer-btn" onClick={onAllSteps}>
           <List /> All steps
         </button>
