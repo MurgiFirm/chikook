@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { legacyTimers, secondsLeft, useTimerStore } from '../store/timerStore';
+import { bySoonest, legacyTimers, secondsLeft, timerName, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
 
 const spec = { recipeId: 'curry', stepId: 3, dish: 'Curry', label: 'Simmer', duration: 600 };
@@ -86,6 +86,30 @@ describe('timers', () => {
     await useTimerStore.persist.rehydrate();
     store().tick();
     expect(timer().status).toBe('ringing');
+  });
+});
+
+describe('several timers', () => {
+  const rice = { recipeId: 'quick', stepId: 1, dish: 'Rice', label: '5 min', duration: 300 };
+
+  it('runs them together, soonest first, ringing ones on top', () => {
+    store().start(spec);
+    store().start(rice);
+    store().start({ ...spec, recipeId: 'korma', duration: 900 });
+    const names = () => bySoonest(store().timers, Date.now()).map(timerName);
+    expect(names()).toEqual(['Rice', 'Curry · Step 3', 'Curry · Step 3']);
+    wait(600);
+    store().tick();
+    expect(store().timers.filter((t) => t.status === 'ringing')).toHaveLength(2);
+    store().remove('quick:1');
+    expect(store().timers.map((t) => t.status)).toEqual(['ringing', 'running']);
+  });
+
+  it('keeps them all through a reload', async () => {
+    store().start(spec);
+    store().start(rice);
+    await useTimerStore.persist.rehydrate();
+    expect(store().timers).toHaveLength(2);
   });
 });
 

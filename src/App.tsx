@@ -13,14 +13,16 @@ import CookMode from './components/CookMode';
 import OfflineIndicator from './components/OfflineIndicator';
 import Settings from './components/Settings';
 import TimerBar from './components/Timer/TimerBar';
+import QuickTimer from './components/Timer/QuickTimer';
 import RecipeLibrary from './components/RecipeLibrary';
-import { Settings as SettingsIcon, ArrowLeft, ChefHat } from 'lucide-react';
+import { Settings as SettingsIcon, ArrowLeft, ChefHat, Timer } from 'lucide-react';
 import './styles/main.scss';
 
 type AppView = 'library' | 'cooking';
 
 function App() {
   const [showSettings, setShowSettings] = useState(false);
+  const [showQuickTimer, setShowQuickTimer] = useState(false);
   // Cooking starts one step at a time; the full list is a tap away.
   const [allSteps, setAllSteps] = useState(false);
   // Back into the recipe that was open last time.
@@ -75,6 +77,12 @@ function App() {
 
   const activeRecipe = getActiveRecipe();
 
+  const quickTimerButton = (
+    <button type="button" className="cook-icon-btn" onClick={() => setShowQuickTimer(true)} aria-label="Quick timer">
+      <Timer />
+    </button>
+  );
+
   const awakeNote = awakeRefused && !hideAwakeNote && (
     <div className="notice" role="status">
       <p>Your phone won't keep the screen on (battery saver?). It may lock while you cook.</p>
@@ -106,7 +114,9 @@ function App() {
                     <p>Recipe Manager</p>
                   </div>
                 </div>
-                <motion.button
+                <div className="header-actions">
+                  {quickTimerButton}
+                  <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setShowSettings(true)}
                   className="settings-btn"
@@ -115,6 +125,7 @@ function App() {
                   <SettingsIcon className="w-6 h-6" />
                   <span>Settings</span>
                 </motion.button>
+                </div>
               </div>
             </header>
             <main>
@@ -138,6 +149,7 @@ function App() {
                 onAllSteps={() => setAllSteps(true)}
                 onSettings={() => setShowSettings(true)}
                 notice={awakeNote}
+                quickTimer={quickTimerButton}
               />
             ) : (
               <>
@@ -151,6 +163,7 @@ function App() {
                       </div>
                     </div>
                     <div className="header-actions">
+                      {quickTimerButton}
                       <motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={handleBackToLibrary}
@@ -187,6 +200,7 @@ function App() {
       </AnimatePresence>
 
       <TimerBar />
+      {showQuickTimer && <QuickTimer onClose={() => setShowQuickTimer(false)} />}
 
       {/* Settings Panel */}
       <AnimatePresence>
