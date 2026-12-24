@@ -12,44 +12,34 @@ interface RecipeImportProps {
   onImported?: (recipe: Recipe) => void;
 }
 
-type ParseStatus = 'idle' | 'valid' | 'error';
+function check(text: string) {
+  try {
+    return validateRecipe(JSON.parse(text));
+  } catch {
+    return { ok: false, error: 'Invalid JSON — check for missing commas, brackets, or quotes.' } as const;
+  }
+}
 
 // ── Component ─────────────────────────────────────────────
 const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
   const { importRecipe, recipes } = useRecipeStore();
   const [json, setJson] = useState('');
-  const [status, setStatus] = useState<ParseStatus>('idle');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [preview, setPreview] = useState<Recipe | null>(null);
+  // The text as it was when typing last paused; only that gets checked.
+  const [settled, setSettled] = useState('');
   const [showExample, setShowExample] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const dialog = useDialog<HTMLDivElement>(onClose);
 
-  // Auto-validate on paste with 600 ms debounce
   useEffect(() => {
-    if (!json.trim()) { setStatus('idle'); setPreview(null); setErrorMsg(''); return; }
-    const id = setTimeout(() => {
-      try {
-        const parsed = JSON.parse(json);
-        const result = validateRecipe(parsed);
-        if (result.ok) {
-          setStatus('valid');
-          setPreview(result.recipe);
-          setErrorMsg('');
-        } else {
-          setStatus('error');
-          setErrorMsg(result.error);
-          setPreview(null);
-        }
-      } catch {
-        setStatus('error');
-        setErrorMsg('Invalid JSON — check for missing commas, brackets, or quotes.');
-        setPreview(null);
-      }
-    }, 600);
+    const id = setTimeout(() => setSettled(json), 600);
     return () => clearTimeout(id);
   }, [json]);
+
+  const result = json.trim() && settled === json ? check(json) : null;
+  const status = !result ? 'idle' : result.ok ? 'valid' : 'error';
+  const preview = result?.ok ? result.recipe : null;
+  const errorMsg = result && !result.ok ? result.error : '';
 
   const handleImport = () => {
     if (!preview) return;
@@ -148,7 +138,7 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
             id="import-json"
             className={`import-textarea${status === 'error' ? ' error' : status === 'valid' ? ' valid' : ''}`}
             value={json}
-            onChange={(e) => { setJson(e.target.value); setStatus('idle'); setPreview(null); }}
+            onChange={(e) => setJson(e.target.value)}
             placeholder={'{\n  "id": "my-recipe",\n  "name": "My Recipe",\n  ...\n}'}
             rows={12}
             spellCheck={false}

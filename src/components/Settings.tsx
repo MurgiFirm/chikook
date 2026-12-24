@@ -7,6 +7,12 @@ import { useTimerNotification } from '../hooks/useTimerNotification';
 import { useDialog } from '../hooks/useDialog';
 import type { Theme } from '../hooks/useTheme';
 
+/** Chrome's install offer; not in the DOM types. */
+interface InstallPrompt extends Event {
+  prompt: () => void;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 interface SettingsProps {
   isOpen: boolean;
   onClose: () => void;
@@ -16,8 +22,8 @@ interface SettingsProps {
 }
 
 const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleTheme, onGoToLibrary }) => {
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
+  const [isInstalled, setIsInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches);
   const panel = useDialog<HTMLDivElement>(onClose);
   const resetAll = useCookingStore((state) => state.resetAll);
   const { permission, requestPermission, isSupported } = useTimerNotification();
@@ -25,10 +31,9 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
   useEffect(() => {
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
-      setInstallPrompt(e);
+      setInstallPrompt(e as InstallPrompt);
     };
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    if (window.matchMedia('(display-mode: standalone)').matches) setIsInstalled(true);
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
   }, []);
 
