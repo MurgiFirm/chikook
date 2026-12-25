@@ -1,5 +1,5 @@
 import { isObject } from '../utils/storage';
-import type { Ingredient, Recipe, RecipeStep, VideoShape } from './recipes';
+import type { Ingredient, Recipe, RecipeStep, Stage, VideoShape } from './recipes';
 
 class Invalid extends Error {}
 
@@ -52,6 +52,10 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
     }
     clip = { start: c.start, end: c.end };
   }
+  const stage = text(s.stage, `${n} "stage"`);
+  if (stage && !['fry', 'masala', 'simmer', 'finish'].includes(stage)) {
+    throw new Invalid(`${n} "stage" must be "fry", "masala", "simmer" or "finish"`);
+  }
   return compact({
     id: s.id,
     description: required(s.description, `${n} "description"`),
@@ -61,6 +65,8 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
     heat: text(s.heat, `${n} "heat"`),
     doneWhen: text(s.doneWhen, `${n} "doneWhen"`),
     descriptionBn: text(s.descriptionBn, `${n} "descriptionBn"`),
+    doneWhenBn: text(s.doneWhenBn, `${n} "doneWhenBn"`),
+    stage: stage as Stage | undefined,
     clip,
   });
 }
@@ -107,6 +113,7 @@ function build(raw: unknown): Recipe {
     description: raw.description,
     steps,
     nameBn: text(raw.nameBn, '"nameBn"'),
+    descriptionBn: text(raw.descriptionBn, '"descriptionBn"'),
     servings: text(raw.servings, '"servings"'),
     prepTime: text(raw.prepTime, '"prepTime"'),
     soakTime: text(raw.soakTime, '"soakTime"'),
@@ -115,6 +122,7 @@ function build(raw: unknown): Recipe {
         name: required(x.name, `Ingredient ${i + 1}: "name"`),
         amount: text(x.amount, `Ingredient ${i + 1}: "amount"`),
         nameBn: text(x.nameBn, `Ingredient ${i + 1}: "nameBn"`),
+        amountBn: text(x.amountBn, `Ingredient ${i + 1}: "amountBn"`),
       })
     ),
     credit: credit(raw.credit),

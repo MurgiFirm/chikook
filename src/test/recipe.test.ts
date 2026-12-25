@@ -103,7 +103,7 @@ describe('the built-in curry', () => {
 
   it('has 13 steps, the garlic, and credit with links', () => {
     expect(curry.steps).toHaveLength(13);
-    expect(curry.ingredients).toContainEqual({ amount: '1 tbsp', name: 'garlic paste' });
+    expect(curry.ingredients).toContainEqual(expect.objectContaining({ amount: '1 tbsp', name: 'garlic paste' }));
     expect(text).toContain('youtu.be/rV5geR7z7uk');
     expect(curry.credit?.name).toBe('Banglar Rannaghor');
   });

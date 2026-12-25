@@ -2,6 +2,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { APP_NAME } from './src/brand'
+import { recipePages } from './src/build/recipePages'
+import { BUILTIN_RECIPES } from './src/data/recipes'
 
 // https://vite.dev/config/
 const base = process.env.GITHUB_PAGES === 'true' ? '/chikook/' : '/';
@@ -14,13 +17,14 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    recipePages(BUILTIN_RECIPES),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
-        name: 'ChefTimer — Chicken Cooking Guide',
-        short_name: 'ChefTimer',
-        description: 'Interactive chicken cooking guide with step-by-step instructions and timers',
+        name: `${APP_NAME}: chicken recipes, step by step`,
+        short_name: APP_NAME,
+        description: 'Bangladeshi chicken recipes, one step at a time, with video and timers.',
         theme_color: '#3d3329',
         background_color: '#1f1a14',
         display: 'standalone',
