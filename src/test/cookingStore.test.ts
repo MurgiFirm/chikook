@@ -83,6 +83,14 @@ describe('cooking steps', () => {
     expect(useUndo.getState().offer).toBeNull();
   });
 
+  it('starts from a later step, and stops the timers of the ones before', () => {
+    tick('a', 1, 2);
+    useRecipeStore.setState({ recipes: [{ ...recipe('a'), steps: [...steps, { id: 4, description: 'Fourth' }] }] });
+    cooking().startFrom('a', 4);
+    expect(done('a')).toEqual([1, 2, 3]);
+    expect(timers()).toEqual([]);
+  });
+
   it('starts over one recipe only', () => {
     tick('a', 1, 2);
     tick('b', 1, 2);

@@ -21,7 +21,7 @@ Bangla gets more line height, no tightening, slightly smaller sizes.
 
 ## Screens
 
-- **Cooking:** this step's video edge to edge, progress marks, the words, one big button. While a timer counts, the clock leads.
+- **Cooking:** this step's video edge to edge, progress marks, the words, one big button. "Step 7 of 13" opens all steps; Quit is a word, not only an X. While a timer counts, the clock leads.
   On short phones the peek at the next step goes first; while an alarm rings, the video goes too.
 - **Home:** the dish on the stove (or the first one) big, the others as square pictures, buttons in the bottom bar.
 - **Recipe:** picture, name, then Ingredients or Steps as tabs. The main button stays at the bottom.
@@ -30,6 +30,6 @@ Bangla gets more line height, no tightening, slightly smaller sizes.
 ## Rules
 
 - One yellow button per screen. Touch targets 48px or more, 60-72px while cooking.
-- Swiping only looks around; it never marks a step done.
+- Swiping only looks around; it never marks a step done. "Start from here" does, and says so.
 - Nothing is drawn over YouTube's player, and it is at least 200px tall.
 - Motion says what changed (step slides, clock grows, tick draws). Reduced motion turns it off.

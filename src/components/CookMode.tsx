@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Flame, Pause, Play, Plus, RotateCcw, Settings, Timer as TimerIcon, Undo2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Flame, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2, X } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
 import { useNow } from '../hooks/useNow';
 import { useT } from '../i18n';
-import { forgetStepAsked, goUp, openPanel, recipeUrl, stepAsked } from '../router';
+import { forgetStepAsked, goUp, openPanel, recipeUrl, stepAsked, useRoute } from '../router';
 import { startStepTimer, useCookingStore, useSteps } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { secondsLeft, timerId, useTimerStore, type Timer } from '../store/timerStore';
 import { finishedAgo, timerWords } from '../timerWords';
 import { undoable } from '../undo';
 import { amounts } from '../utils/amounts';
+import { QuitPanel, StepsPanel } from './CookPanels';
 import Finish from './Finish';
 import Progress from './Progress';
 import StepClip from './StepClip';
@@ -91,7 +92,8 @@ function useSwipe(turn: (by: 1 | -1) => void) {
 const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ recipe, notice }) => {
   const { t, pick, clock, heat } = useT();
   const steps = useSteps(recipe.id);
-  const toggleStep = useCookingStore((s) => s.toggleStep);
+  const { panel } = useRoute();
+  const { toggleStep, startFrom } = useCookingStore();
   const showClips = useSettingsStore((s) => s.showClips);
 
   // Follows the first unticked step, unless another one is being looked at.
@@ -113,7 +115,20 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
     setWay(i < index ? 'back' : 'on');
     setPinned(i === next ? null : i);
   };
-  const exit = () => goUp(recipeUrl(recipe.id));
+  // Nothing to lose yet: no need to ask.
+  const started = useTimerStore((s) => s.timers.some((x) => x.recipeId === recipe.id)) || next > 0;
+  const quit = () => (started ? openPanel('quit') : goUp(recipeUrl(recipe.id)));
+
+  /** Counts the steps before this one as done, for someone who is already this far. */
+  const startHere = () => {
+    if (!step) return;
+    const jump = () => startFrom(recipe.id, step.id);
+    const { timers } = useTimerStore.getState();
+    const lost = timers.find((x) => steps.slice(0, index).some((s) => x.id === timerId(recipe.id, s.id)));
+    if (lost) undoable('timerStopped', jump, lost);
+    else jump();
+    setPinned(null);
+  };
 
   const forward = () => {
     // The second half of a double tap would skip a step.
@@ -148,15 +163,16 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
         <>
           <Progress total={steps.length} done={steps.map((s) => s.completed)} current={index} />
           <header className="cook-top">
-            <h1>{t('stepOf', { n: index + 1, total: steps.length })}</h1>
+            <h1>
+              <button type="button" className="cook-pill" onClick={() => openPanel('steps')} aria-haspopup="dialog">
+                {t('stepOf', { n: index + 1, total: steps.length })} <ChevronDown aria-hidden="true" />
+              </button>
+            </h1>
             <button type="button" className="icon-btn" onClick={() => openPanel('timer')} aria-label={t('quickTimer')}>
               <TimerIcon />
             </button>
-            <button type="button" className="icon-btn" onClick={() => openPanel('settings')} aria-label={t('settings')}>
-              <Settings />
-            </button>
-            <button type="button" className="icon-btn" onClick={exit} aria-label={t('leaveCooking')}>
-              <X />
+            <button type="button" className="cook-pill" onClick={quit}>
+              <X aria-hidden="true" /> {t('quit')}
             </button>
           </header>
         </>
@@ -183,6 +199,11 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
               <p className="cook-when">
                 {t('doneWhen')}: <b>{pick(step.doneWhen, step.doneWhenBn)}</b>
               </p>
+            )}
+            {looking === 'ahead' && (
+              <div className="cook-buttons">
+                <button type="button" onClick={startHere}><Play /> {t('startHere')}</button>
+              </div>
             )}
             {looking === 'behind' && (
               <div className="cook-buttons">
@@ -221,6 +242,8 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
           </nav>
         )}
       </div>
+      {panel === 'steps' && <StepsPanel recipe={recipe} go={goTo} />}
+      {panel === 'quit' && <QuitPanel recipe={recipe} next={next} />}
     </main>
   );
 };
