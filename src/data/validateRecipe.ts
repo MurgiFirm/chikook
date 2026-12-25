@@ -1,5 +1,5 @@
 import { isObject } from '../utils/storage';
-import type { Ingredient, Recipe, RecipeStep, Stage, VideoShape } from './recipes';
+import type { Ingredient, Recipe, RecipeStep, Stage, StepItem, VideoShape } from './recipes';
 
 class Invalid extends Error {}
 
@@ -67,6 +67,17 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
     doneWhenBn: text(s.doneWhenBn, `${n} "doneWhenBn"`),
     stage: stage as Stage | undefined,
     clip,
+    add: list(s.add, `${n} "add"`, (x, k): StepItem =>
+      compact({
+        name: required(x.name, `${n} "add" item ${k + 1}: "name"`),
+        amount: text(x.amount, `${n} "add" item ${k + 1}: "amount"`),
+        nameBn: text(x.nameBn, `${n} "add" item ${k + 1}: "nameBn"`),
+        amountBn: text(x.amountBn, `${n} "add" item ${k + 1}: "amountBn"`),
+        optional: x.optional === true || undefined,
+      })
+    ),
+    note: text(s.note, `${n} "note"`),
+    noteBn: text(s.noteBn, `${n} "noteBn"`),
     skippable: s.skippable === true || undefined,
   });
 }

@@ -144,7 +144,7 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
         </p>
       ) : null}
       <div className="step-clip-box" hidden={!showing}>
-        {!seen && <p className="step-clip-wait"><CookingPot aria-hidden="true" /> {t('videoLoading')}</p>}
+        {!seen && <p className="step-clip-wait"><CookingPot aria-hidden="true" /> <span className="sr-only">{t('videoLoading')}</span></p>}
         <div ref={holder} className={seen ? 'step-clip-player' : 'step-clip-player waiting'} />
       </div>
       <figcaption hidden={!showing}>

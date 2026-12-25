@@ -26,7 +26,6 @@ const Finish: React.FC<{ recipe: Recipe; back: () => void }> = ({ recipe, back }
       </div>
       <div className="cook-text" role="status">
         <h1 className="cook-step">{t('ready', { name: recipeName(recipe) })}</h1>
-        <p className="cook-when">{t('enjoy')}</p>
       </div>
       <div className="cook-nav">
         <button type="button" className="cook-back" onClick={back} aria-label={t('back')}>

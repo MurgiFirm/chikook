@@ -9,16 +9,13 @@ const InstallApp: React.FC = () => {
   const { how, install } = useInstall();
   if (how === 'installed') return <p>{t('installed')}</p>;
   return (
-    <>
-      <p>{t('installHelp')}</p>
-      {how === 'ask' ? (
-        <button type="button" className="btn small" onClick={install}>
-          <Download /> {t('install')}
-        </button>
-      ) : (
-        <p>{t(how === 'ios' ? 'installIos' : 'installOther')}</p>
-      )}
-    </>
+    how === 'ask' ? (
+      <button type="button" className="btn small" onClick={install}>
+        <Download /> {t('install')}
+      </button>
+    ) : (
+      <p>{t(how === 'ios' ? 'installIos' : 'installOther')}</p>
+    )
   );
 };
 

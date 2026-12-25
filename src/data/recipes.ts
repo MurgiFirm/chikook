@@ -17,7 +17,18 @@ export interface RecipeStep {
   doneWhenBn?: string;
   stage?: Stage;
   clip?: { start: number; end: number }; // seconds into the recipe's video
+  add?: StepItem[];       // what goes in, when there is too much to say in the words
+  note?: string;          // small print: a tip, or where the video and the written recipe differ
+  noteBn?: string;
   skippable?: boolean;    // everything it adds can be left out
+}
+
+export interface StepItem {
+  name: string;
+  amount?: string;
+  nameBn?: string;
+  amountBn?: string;
+  optional?: boolean;     // the bachelor version leaves it out
 }
 
 export interface Ingredient {
@@ -95,19 +106,44 @@ export const villageChickenCurry: Recipe = {
     { amount: "a small pinch", name: "sugar", nameBn: "চিনি", amountBn: "ছোট এক চিমটি", skipAt: [13] },
   ],
   steps: [
-    { id: 1, stage: "fry", description: "Heat 4 tbsp oil. Stir in ¼ tsp salt and ¼ tsp turmeric.", descriptionBn: "৪ টেবিল চামচ তেল গরম করুন। ¼ চা চামচ লবণ আর ¼ চা চামচ হলুদ দিয়ে নাড়ুন।", clip: { start: 8, end: 19 } },
-    { id: 2, stage: "fry", description: "Fry the potato cubes. Take them out and keep them for step 11.", descriptionBn: "আলুর টুকরোগুলো ভাজুন। তুলে রাখুন, ১১ নম্বর ধাপে লাগবে।", doneWhen: "light brown", doneWhenBn: "হালকা বাদামি", clip: { start: 20, end: 29 } },
-    { id: 3, stage: "fry", description: "In the same pan, cook the sliced onions with ½ tsp salt.", descriptionBn: "একই কড়াইয়ে পেঁয়াজ কুচি আর ½ চা চামচ লবণ দিয়ে ভাজুন।", doneWhen: "golden", doneWhenBn: "সোনালি", clip: { start: 30, end: 37 } },
-    { id: 4, skippable: true, stage: "fry", description: "Add 7 cardamoms, 2 cinnamon sticks, 8 cloves, 3 bay leaves and 8-10 peppercorns. Keep stirring.", descriptionBn: "৭টি এলাচ, ২ টুকরো দারুচিনি, ৮টি লবঙ্গ, ৩টি তেজপাতা আর ৮-১০টি গোলমরিচ দিন। নাড়তে থাকুন।", doneWhen: "browned and fragrant", doneWhenBn: "বাদামি আর সুগন্ধ বের হলে", clip: { start: 38, end: 49 } },
-    { id: 5, stage: "masala", description: "Splash in a little water, then stir in 1 tbsp garlic paste and 1 tbsp ginger paste for 30-40 seconds.", descriptionBn: "একটু পানি দিন, তারপর ১ টেবিল চামচ রসুন বাটা আর ১ টেবিল চামচ আদা বাটা দিয়ে ৩০-৪০ সেকেন্ড নাড়ুন।", timerDuration: 30, timerMax: 40, clip: { start: 50, end: 57 } },
-    { id: 6, stage: "masala", description: "Add the chicken and mix. Add ¾ tsp turmeric, ½ tsp red chili, 1 tsp Kashmiri chili and 1 tsp salt.", descriptionBn: "মুরগি দিয়ে মেশান। ¾ চা চামচ হলুদ, ½ চা চামচ লাল মরিচ, ১ চা চামচ কাশ্মীরি মরিচ আর ১ চা চামচ লবণ দিন।", clip: { start: 58, end: 83 } },
+    { id: 1, stage: "fry", description: "Heat the oil. Stir in the salt and turmeric.", descriptionBn: "তেল গরম করুন। লবণ আর হলুদ দিয়ে নাড়ুন।", clip: { start: 8, end: 19 }, add: [
+      { amount: "4 tbsp", name: "oil", nameBn: "তেল", amountBn: "৪ টেবিল চামচ" },
+      { amount: "¼ tsp", name: "salt", nameBn: "লবণ", amountBn: "¼ চা চামচ" },
+      { amount: "¼ tsp", name: "turmeric", nameBn: "হলুদ", amountBn: "¼ চা চামচ" },
+    ] },
+    { id: 2, stage: "fry", description: "Fry the potatoes. Set them aside for step 11.", descriptionBn: "আলু ভাজুন। তুলে রাখুন, ১১ নম্বর ধাপে লাগবে।", doneWhen: "light brown", doneWhenBn: "হালকা বাদামি", clip: { start: 20, end: 29 } },
+    { id: 3, stage: "fry", description: "Fry the onions with ½ tsp salt in the same pan.", descriptionBn: "একই কড়াইয়ে ½ চা চামচ লবণ দিয়ে পেঁয়াজ ভাজুন।", doneWhen: "golden", doneWhenBn: "সোনালি", clip: { start: 30, end: 37 } },
+    { id: 4, skippable: true, stage: "fry", description: "Add the whole spices. Keep stirring.", descriptionBn: "গোটা মসলা দিন। নাড়তে থাকুন।", doneWhen: "browned and fragrant", doneWhenBn: "বাদামি আর সুগন্ধ বের হলে", clip: { start: 38, end: 49 }, add: [
+      { amount: "7", name: "cardamoms", nameBn: "এলাচ", amountBn: "৭টি", optional: true },
+      { amount: "2 small", name: "cinnamon sticks", nameBn: "দারুচিনি", amountBn: "২টি ছোট", optional: true },
+      { amount: "8", name: "cloves", nameBn: "লবঙ্গ", amountBn: "৮টি", optional: true },
+      { amount: "3 small", name: "bay leaves", nameBn: "তেজপাতা", amountBn: "৩টি ছোট", optional: true },
+      { amount: "8-10", name: "peppercorns", nameBn: "গোলমরিচ", amountBn: "৮-১০টি", optional: true },
+    ] },
+    { id: 5, stage: "masala", description: "Add a little water. Stir in the pastes for 30-40 seconds.", descriptionBn: "একটু পানি দিন। বাটা মসলা দিয়ে ৩০-৪০ সেকেন্ড নাড়ুন।", timerDuration: 30, timerMax: 40, clip: { start: 50, end: 57 }, add: [
+      { amount: "1 tbsp", name: "garlic paste", nameBn: "রসুন বাটা", amountBn: "১ টেবিল চামচ" },
+      { amount: "1 tbsp", name: "ginger paste", nameBn: "আদা বাটা", amountBn: "১ টেবিল চামচ" },
+    ] },
+    { id: 6, stage: "masala", description: "Mix in the chicken, then the spices.", descriptionBn: "মুরগি দিয়ে মেশান, তারপর মসলা দিন।", clip: { start: 58, end: 83 }, add: [
+      { amount: "¾ tsp", name: "turmeric", nameBn: "হলুদ", amountBn: "¾ চা চামচ" },
+      { amount: "½ tsp", name: "red chili", nameBn: "লাল মরিচ", amountBn: "½ চা চামচ" },
+      { amount: "1 tsp", name: "Kashmiri chili", nameBn: "কাশ্মীরি মরিচ", amountBn: "১ চা চামচ", optional: true },
+      { amount: "1 tsp", name: "salt", nameBn: "লবণ", amountBn: "১ চা চামচ" },
+    ] },
     { id: 7, stage: "masala", description: "Keep stirring for 5 minutes.", descriptionBn: "৫ মিনিট নাড়তে থাকুন।", timerDuration: 300, heat: "medium", clip: { start: 84, end: 89 } },
-    { id: 8, stage: "simmer", description: "Put the lid on for 5 minutes so the chicken lets out its juices.", descriptionBn: "৫ মিনিট ঢেকে রাখুন, মুরগি থেকে পানি বের হবে।", timerDuration: 300, heat: "low", clip: { start: 90, end: 95 } },
-    { id: 9, stage: "masala", description: "Take the lid off and mix. Add 1½ tsp coriander, 1 tsp cumin and ½ tsp garam masala.", descriptionBn: "ঢাকনা খুলে নাড়ুন। ১½ চা চামচ ধনিয়া, ১ চা চামচ জিরা আর ½ চা চামচ গরম মসলা দিন।", clip: { start: 106, end: 117 } },
+    { id: 8, stage: "simmer", description: "Lid on for 5 minutes.", descriptionBn: "৫ মিনিট ঢেকে রাখুন।", timerDuration: 300, heat: "low", clip: { start: 90, end: 95 } },
+    { id: 9, stage: "masala", description: "Lid off. Mix in the spices.", descriptionBn: "ঢাকনা খুলুন। মসলা দিয়ে মেশান।", clip: { start: 106, end: 117 }, add: [
+      { amount: "1½ tsp", name: "coriander", nameBn: "ধনিয়া", amountBn: "১½ চা চামচ" },
+      { amount: "1 tsp", name: "cumin", nameBn: "জিরা", amountBn: "১ চা চামচ" },
+      { amount: "½ tsp", name: "garam masala", nameBn: "গরম মসলা", amountBn: "½ চা চামচ" },
+    ] },
     { id: 10, stage: "simmer", description: "Lid on for 10 minutes. Stir now and then.", descriptionBn: "১০ মিনিট ঢেকে রাখুন। মাঝে মাঝে নাড়ুন।", timerDuration: 600, heat: "low", clip: { start: 118, end: 123 } },
-    { id: 11, stage: "simmer", description: "Put the potatoes back. Add up to 2 cups hot water and taste for salt.", descriptionBn: "আলু ফিরিয়ে দিন। সর্বোচ্চ ২ কাপ গরম পানি দিন, লবণ চেখে নিন।", clip: { start: 124, end: 147 } },
-    { id: 12, stage: "simmer", description: "Lid on for 12-15 minutes.", descriptionBn: "১২-১৫ মিনিট ঢেকে রাখুন।", timerDuration: 720, timerMax: 900, heat: "low", doneWhen: "the potatoes are tender (the recipe gives no separate check for the chicken)", doneWhenBn: "আলু নরম হলে (মুরগির জন্য রেসিপিতে আলাদা করে কিছু বলা নেই)", clip: { start: 148, end: 153 } },
-    { id: 13, skippable: true, stage: "finish", description: "Mix in ¼ tsp roasted cumin and a very small pinch of sugar. Serve.", descriptionBn: "¼ চা চামচ ভাজা জিরা আর খুব ছোট এক চিমটি চিনি মিশিয়ে নামান। পরিবেশন করুন।", clip: { start: 160, end: 173 } },
+    { id: 11, stage: "simmer", description: "Put the potatoes back. Add up to 2 cups hot water. Taste for salt.", descriptionBn: "আলু ফিরিয়ে দিন। সর্বোচ্চ ২ কাপ গরম পানি দিন। লবণ চেখে নিন।", clip: { start: 124, end: 147 } },
+    { id: 12, stage: "simmer", description: "Lid on for 12-15 minutes.", descriptionBn: "১২-১৫ মিনিট ঢেকে রাখুন।", timerDuration: 720, timerMax: 900, heat: "low", doneWhen: "the potatoes are tender", doneWhenBn: "আলু নরম হলে", note: "The recipe gives no separate check for the chicken.", noteBn: "মুরগির জন্য রেসিপিতে আলাদা করে কিছু বলা নেই।", clip: { start: 148, end: 153 } },
+    { id: 13, skippable: true, stage: "finish", description: "Mix these in and serve.", descriptionBn: "এগুলো মিশিয়ে পরিবেশন করুন।", clip: { start: 160, end: 173 }, add: [
+      { amount: "¼ tsp", name: "roasted cumin", nameBn: "ভাজা জিরা", amountBn: "¼ চা চামচ", optional: true },
+      { amount: "a small pinch", name: "sugar", nameBn: "চিনি", amountBn: "ছোট এক চিমটি", optional: true },
+    ] },
   ],
 };
 
@@ -153,12 +189,28 @@ const onePanChicken: Recipe = {
     { amount: "2 tbsp", name: "chopped coriander leaves", nameBn: "ধনেপাতা কুচি", amountBn: "২ টেবিল চামচ", skipAt: [6] },
   ],
   steps: [
-    { id: 1, stage: "prepare", description: "Mix the chicken with 1 tsp salt, the lime juice, ginger and garlic pastes, all the dry spices and 1 tbsp oil.", descriptionBn: "মুরগিতে ১ চা চামচ লবণ, লেবুর রস, আদা-রসুন বাটা, সব গুঁড়া মসলা আর ১ টেবিল চামচ তেল মাখান।", clip: { start: 7, end: 31 } },
-    { id: 2, stage: "prepare", description: "Leave it to marinate for at least 15-20 minutes.", descriptionBn: "অন্তত ১৫-২০ মিনিট মেখে রেখে দিন।", timerDuration: 900, timerMax: 1200, clip: { start: 31, end: 35 } },
-    { id: 3, stage: "fry", description: "Heat 4 tbsp oil and cook the sliced onions. The video adds a big pinch of salt here.", descriptionBn: "৪ টেবিল চামচ তেল গরম করে পেঁয়াজ কুচি ভাজুন। ভিডিওতে এখানে বড় এক চিমটি লবণ দেওয়া হয়।", heat: "medium", doneWhen: "soft and see-through", doneWhenBn: "নরম আর স্বচ্ছ হলে", clip: { start: 35, end: 51 } },
-    { id: 4, stage: "masala", description: "Turn the heat up, add the chicken and keep stirring for about 5 minutes.", descriptionBn: "আঁচ বাড়িয়ে মুরগি দিন। প্রায় ৫ মিনিট নাড়তে থাকুন।", timerDuration: 300, heat: "medium-high", doneWhen: "the chicken has changed colour and the spices smell", doneWhenBn: "মুরগির রং বদলালে আর মসলার সুগন্ধ বের হলে", clip: { start: 51, end: 71 } },
-    { id: 5, stage: "simmer", description: "Tight lid on, no water. Cook 25 minutes and stir now and then so it doesn't stick.", descriptionBn: "শক্ত করে ঢেকে দিন, পানি দেবেন না। ২৫ মিনিট রান্না করুন, মাঝে মাঝে নাড়ুন যেন লেগে না যায়।", timerDuration: 1500, heat: "lowest", doneWhen: "the chicken is tender, the gravy thick and the oil separated", doneWhenBn: "মুরগি নরম, ঝোল ঘন আর তেল ওপরে উঠলে", clip: { start: 71, end: 85 } },
-    { id: 6, stage: "finish", description: "Once the chicken is fully cooked, add the ginger, green chilies and coriander leaves. Give it one last stir.", descriptionBn: "মুরগি পুরোপুরি সিদ্ধ হলে আদা কুচি, কাঁচা মরিচ আর ধনেপাতা দিন। শেষবার নেড়ে নামান।", clip: { start: 85, end: 102 } },
+    { id: 1, stage: "prepare", description: "Mix the chicken with all of these.", descriptionBn: "মুরগিতে এগুলো সব মাখান।", clip: { start: 7, end: 31 }, add: [
+      { amount: "1 tsp", name: "salt", nameBn: "লবণ", amountBn: "১ চা চামচ" },
+      { amount: "½", name: "lime, juiced", nameBn: "লেবুর রস", amountBn: "½টি", optional: true },
+      { amount: "1½ tsp", name: "ginger paste", nameBn: "আদা বাটা", amountBn: "১½ চা চামচ" },
+      { amount: "1 tbsp", name: "garlic paste", nameBn: "রসুন বাটা", amountBn: "১ টেবিল চামচ" },
+      { amount: "1 heaped tsp", name: "red chili", nameBn: "লাল মরিচ", amountBn: "উঁচু ১ চা চামচ" },
+      { amount: "½ tsp", name: "turmeric", nameBn: "হলুদ", amountBn: "½ চা চামচ" },
+      { amount: "1 tsp", name: "coriander", nameBn: "ধনিয়া", amountBn: "১ চা চামচ" },
+      { amount: "½ tsp", name: "fennel", nameBn: "মৌরি", amountBn: "½ চা চামচ", optional: true },
+      { amount: "1 tsp", name: "black pepper", nameBn: "গোলমরিচ", amountBn: "১ চা চামচ", optional: true },
+      { amount: "1¼ tsp", name: "garam masala", nameBn: "গরম মসলা", amountBn: "১¼ চা চামচ" },
+      { amount: "1 tbsp", name: "oil", nameBn: "তেল", amountBn: "১ টেবিল চামচ" },
+    ] },
+    { id: 2, stage: "prepare", description: "Marinate for at least 15-20 minutes.", descriptionBn: "অন্তত ১৫-২০ মিনিট মেখে রেখে দিন।", timerDuration: 900, timerMax: 1200, clip: { start: 31, end: 35 } },
+    { id: 3, stage: "fry", description: "Fry the onions in 4 tbsp oil.", descriptionBn: "৪ টেবিল চামচ তেলে পেঁয়াজ ভাজুন।", heat: "medium", doneWhen: "soft and see-through", doneWhenBn: "নরম আর স্বচ্ছ হলে", note: "The video adds a big pinch of salt here.", noteBn: "ভিডিওতে এখানে বড় এক চিমটি লবণ দেওয়া হয়।", clip: { start: 35, end: 51 } },
+    { id: 4, stage: "masala", description: "Turn the heat up. Add the chicken and stir for about 5 minutes.", descriptionBn: "আঁচ বাড়িয়ে মুরগি দিন। প্রায় ৫ মিনিট নাড়ুন।", timerDuration: 300, heat: "medium-high", doneWhen: "the chicken has changed colour and the spices smell", doneWhenBn: "মুরগির রং বদলালে আর মসলার সুগন্ধ বের হলে", clip: { start: 51, end: 71 } },
+    { id: 5, stage: "simmer", description: "Tight lid on, no water. Cook 25 minutes, stirring now and then.", descriptionBn: "শক্ত করে ঢেকে দিন, পানি নয়। ২৫ মিনিট রাঁধুন, মাঝে মাঝে নাড়ুন।", timerDuration: 1500, heat: "lowest", doneWhen: "the chicken is tender, the gravy thick and the oil separated", doneWhenBn: "মুরগি নরম, ঝোল ঘন আর তেল ওপরে উঠলে", clip: { start: 71, end: 85 } },
+    { id: 6, stage: "finish", description: "Once the chicken is fully cooked, stir these in.", descriptionBn: "মুরগি পুরোপুরি সিদ্ধ হলে এগুলো দিয়ে নাড়ুন।", clip: { start: 85, end: 102 }, add: [
+      { name: "sliced ginger", nameBn: "আদা কুচি", optional: true },
+      { amount: "3-4", name: "green chilies, slit", nameBn: "চেরা কাঁচা মরিচ", amountBn: "৩-৪টি" },
+      { amount: "2 tbsp", name: "coriander leaves", nameBn: "ধনেপাতা", amountBn: "২ টেবিল চামচ", optional: true },
+    ] },
   ],
 };
 
@@ -206,19 +258,50 @@ const mamarKhichuri: Recipe = {
     { amount: "2 tbsp", name: "coriander leaves", nameBn: "ধনেপাতা", amountBn: "২ টেবিল চামচ", skipAt: [13] },
   ],
   steps: [
-    { id: 1, stage: "prepare", description: "Mix the chicken with the lemon juice, 2 tsp salt, chili, turmeric, garam masala, cumin, coriander, garlic and ginger pastes and 1 tbsp oil. The dals and rice need soaking too (see Ingredients).", descriptionBn: "মুরগিতে লেবুর রস, ২ চা চামচ লবণ, মরিচ, হলুদ, গরম মসলা, জিরা, ধনিয়া, আদা-রসুন বাটা আর ১ টেবিল চামচ তেল মাখান। ডাল আর চালও ভেজাতে হবে (উপকরণ দেখুন)।", clip: { start: 4, end: 36 } },
-    { id: 2, stage: "prepare", description: "Leave it to marinate for at least 30 minutes.", descriptionBn: "অন্তত ৩০ মিনিট মেখে রেখে দিন।", timerDuration: 1800, clip: { start: 34, end: 40 } },
-    { id: 3, stage: "fry", description: "Heat ¼ cup plus 2 tbsp oil in a large pot and add the onions.", descriptionBn: "বড় হাঁড়িতে ¼ কাপ আর ২ টেবিল চামচ তেল গরম করে পেঁয়াজ দিন।", heat: "medium", clip: { start: 40, end: 48 } },
-    { id: 4, stage: "fry", description: "Keep cooking the onions, about 10 minutes.", descriptionBn: "পেঁয়াজ ভাজতে থাকুন, প্রায় ১০ মিনিট।", timerDuration: 600, heat: "medium", doneWhen: "light brown", doneWhenBn: "হালকা বাদামি হলে", clip: { start: 48, end: 56 } },
-    { id: 5, stage: "fry", description: "Add the shah jeera, cloves, cinnamon, cardamom and bay leaf. Stir for a minute.", descriptionBn: "শাহি জিরা, লবঙ্গ, দারুচিনি, এলাচ আর তেজপাতা দিন। এক মিনিট নাড়ুন।", timerDuration: 60, doneWhen: "fragrant", doneWhenBn: "সুগন্ধ বের হলে", clip: { start: 56, end: 68 } },
-    { id: 6, stage: "masala", description: "Add the chicken and fry it for 5 minutes.", descriptionBn: "মুরগি দিয়ে ৫ মিনিট ভাজুন।", timerDuration: 300, heat: "high", clip: { start: 68, end: 78 } },
-    { id: 7, stage: "simmer", description: "Put the lid on for 5 minutes.", descriptionBn: "৫ মিনিট ঢেকে রাখুন।", timerDuration: 300, heat: "medium", clip: { start: 78, end: 82 } },
-    { id: 8, stage: "masala", description: "Stir in the pepper, black cardamom, nutmeg and green chilies.", descriptionBn: "গোলমরিচ, কালো এলাচ, জায়ফল আর কাঁচা মরিচ দিয়ে নাড়ুন।", clip: { start: 82, end: 108 } },
-    { id: 9, stage: "simmer", description: "Cook 15 minutes, stirring now and then. The written recipe says medium heat; the video notes say medium-high.", descriptionBn: "১৫ মিনিট রান্না করুন, মাঝে মাঝে নাড়ুন। লেখা রেসিপিতে মাঝারি আঁচ, ভিডিওর বিবরণে মাঝারি-বেশি।", timerDuration: 900, heat: "medium", clip: { start: 108, end: 116 } },
-    { id: 10, stage: "simmer", description: "Mix in the tomato and both dals, then the drained rice.", descriptionBn: "টমেটো আর দুই রকম ডাল মেশান, তারপর পানি ঝরানো চাল দিন।", clip: { start: 116, end: 146 } },
-    { id: 11, stage: "simmer", description: "Pour in 4 cups hot water, add salt to taste and bring to a simmer.", descriptionBn: "৪ কাপ গরম পানি আর স্বাদমতো লবণ দিন। ফুটে ওঠা পর্যন্ত রাখুন।", clip: { start: 146, end: 158 } },
+    { id: 1, stage: "prepare", description: "Mix the chicken with all of these.", descriptionBn: "মুরগিতে এগুলো সব মাখান।", note: "Soak too: moong dal 1 hour, masoor dal and rice 30 minutes.", noteBn: "ভেজাতেও দিন: মুগ ডাল ১ ঘণ্টা, মসুর ডাল ও চাল ৩০ মিনিট।", clip: { start: 4, end: 36 }, add: [
+      { amount: "1 tbsp", name: "lemon juice", nameBn: "লেবুর রস", amountBn: "১ টেবিল চামচ", optional: true },
+      { amount: "2 tsp", name: "salt", nameBn: "লবণ", amountBn: "২ চা চামচ" },
+      { amount: "1 tsp", name: "red chili", nameBn: "লাল মরিচ", amountBn: "১ চা চামচ" },
+      { amount: "¾ tsp", name: "turmeric", nameBn: "হলুদ", amountBn: "¾ চা চামচ" },
+      { amount: "¾ tsp", name: "garam masala", nameBn: "গরম মসলা", amountBn: "¾ চা চামচ" },
+      { amount: "½ tsp", name: "cumin", nameBn: "জিরা", amountBn: "½ চা চামচ" },
+      { amount: "½ tsp", name: "coriander", nameBn: "ধনিয়া", amountBn: "½ চা চামচ" },
+      { amount: "1½ tbsp", name: "garlic paste", nameBn: "রসুন বাটা", amountBn: "১½ টেবিল চামচ" },
+      { amount: "2 tbsp", name: "ginger paste", nameBn: "আদা বাটা", amountBn: "২ টেবিল চামচ" },
+      { amount: "1 tbsp", name: "oil", nameBn: "তেল", amountBn: "১ টেবিল চামচ" },
+    ] },
+    { id: 2, stage: "prepare", description: "Marinate for at least 30 minutes.", descriptionBn: "অন্তত ৩০ মিনিট মেখে রেখে দিন।", timerDuration: 1800, clip: { start: 34, end: 40 } },
+    { id: 3, stage: "fry", description: "Heat ¼ cup + 2 tbsp oil in a large pot. Add the onions.", descriptionBn: "বড় হাঁড়িতে ¼ কাপ + ২ টেবিল চামচ তেল গরম করুন। পেঁয়াজ দিন।", heat: "medium", clip: { start: 40, end: 48 } },
+    { id: 4, stage: "fry", description: "Fry the onions for about 10 minutes.", descriptionBn: "প্রায় ১০ মিনিট পেঁয়াজ ভাজুন।", timerDuration: 600, heat: "medium", doneWhen: "light brown", doneWhenBn: "হালকা বাদামি হলে", clip: { start: 48, end: 56 } },
+    { id: 5, stage: "fry", description: "Add the whole spices. Stir for a minute.", descriptionBn: "গোটা মসলা দিন। এক মিনিট নাড়ুন।", timerDuration: 60, doneWhen: "fragrant", doneWhenBn: "সুগন্ধ বের হলে", clip: { start: 56, end: 68 }, add: [
+      { amount: "½ tsp", name: "shah jeera", nameBn: "শাহি জিরা", amountBn: "½ চা চামচ", optional: true },
+      { amount: "8", name: "cloves", nameBn: "লবঙ্গ", amountBn: "৮টি", optional: true },
+      { amount: "2 small", name: "cinnamon sticks", nameBn: "দারুচিনি", amountBn: "২টি ছোট" },
+      { amount: "4", name: "cardamoms", nameBn: "এলাচ", amountBn: "৪টি" },
+      { amount: "1", name: "bay leaf", nameBn: "তেজপাতা", amountBn: "১টি" },
+    ] },
+    { id: 6, stage: "masala", description: "Add the chicken. Fry for 5 minutes.", descriptionBn: "মুরগি দিয়ে ৫ মিনিট ভাজুন।", timerDuration: 300, heat: "high", clip: { start: 68, end: 78 } },
+    { id: 7, stage: "simmer", description: "Lid on for 5 minutes.", descriptionBn: "৫ মিনিট ঢেকে রাখুন।", timerDuration: 300, heat: "medium", clip: { start: 78, end: 82 } },
+    { id: 8, stage: "masala", description: "Stir these in.", descriptionBn: "এগুলো দিয়ে নাড়ুন।", clip: { start: 82, end: 108 }, add: [
+      { amount: "¾ tsp", name: "pepper", nameBn: "গোলমরিচ", amountBn: "¾ চা চামচ" },
+      { amount: "3 pods", name: "black cardamom, ground", nameBn: "কালো এলাচ গুঁড়া", amountBn: "৩টি", optional: true },
+      { amount: "⅛ tsp", name: "nutmeg", nameBn: "জায়ফল", amountBn: "⅛ চা চামচ", optional: true },
+      { amount: "7-8", name: "green chilies", nameBn: "কাঁচা মরিচ", amountBn: "৭-৮টি" },
+    ] },
+    { id: 9, stage: "simmer", description: "Cook 15 minutes. Stir now and then.", descriptionBn: "১৫ মিনিট রাঁধুন। মাঝে মাঝে নাড়ুন।", timerDuration: 900, heat: "medium", note: "The video notes say medium-high heat.", noteBn: "ভিডিওর বিবরণে মাঝারি-বেশি আঁচ বলা আছে।", clip: { start: 108, end: 116 } },
+    { id: 10, stage: "simmer", description: "Mix in the tomato and dals, then the rice.", descriptionBn: "টমেটো আর ডাল মেশান, তারপর চাল দিন।", clip: { start: 116, end: 146 }, add: [
+      { amount: "1", name: "tomato, chopped", nameBn: "টমেটো কুচি", amountBn: "১টি" },
+      { amount: "½ cup", name: "moong dal", nameBn: "মুগ ডাল", amountBn: "½ কাপ" },
+      { amount: "¼ cup", name: "masoor dal", nameBn: "মসুর ডাল", amountBn: "¼ কাপ" },
+      { amount: "3 cups", name: "rice, drained", nameBn: "পানি ঝরানো চাল", amountBn: "৩ কাপ" },
+    ] },
+    { id: 11, stage: "simmer", description: "Add 4 cups hot water and salt to taste. Bring to a simmer.", descriptionBn: "৪ কাপ গরম পানি আর স্বাদমতো লবণ দিন। ফুটিয়ে নিন।", clip: { start: 146, end: 158 } },
     { id: 12, stage: "simmer", description: "Cover and cook 20 minutes.", descriptionBn: "ঢেকে ২০ মিনিট রান্না করুন।", timerDuration: 1200, heat: "very low", doneWhen: "the rice and chicken are fully cooked", doneWhenBn: "চাল আর মুরগি পুরোপুরি সিদ্ধ হলে", clip: { start: 158, end: 164 } },
-    { id: 13, skippable: true, stage: "finish", description: "Scatter the roasted cumin, fried onions and coriander leaves on top. Good with yogurt or raita.", descriptionBn: "ওপরে ভাজা জিরা, বেরেস্তা আর ধনেপাতা ছড়িয়ে দিন। দই বা রায়তার সঙ্গে ভালো লাগে।", clip: { start: 164, end: 174 } },
+    { id: 13, skippable: true, stage: "finish", description: "Scatter these on top.", descriptionBn: "এগুলো ওপরে ছড়িয়ে দিন।", note: "Good with yogurt or raita.", noteBn: "দই বা রায়তার সঙ্গে ভালো লাগে।", clip: { start: 164, end: 174 }, add: [
+      { amount: "¾ tsp", name: "roasted cumin", nameBn: "ভাজা জিরা", amountBn: "¾ চা চামচ", optional: true },
+      { amount: "2 tbsp", name: "fried onions", nameBn: "বেরেস্তা", amountBn: "২ টেবিল চামচ", optional: true },
+      { amount: "2 tbsp", name: "coriander leaves", nameBn: "ধনেপাতা", amountBn: "২ টেবিল চামচ", optional: true },
+    ] },
   ],
 };
 
@@ -251,14 +334,29 @@ const chickenChaap: Recipe = {
     { amount: "a pinch", name: "black salt or chaat masala, to serve", nameBn: "বিট লবণ বা চাট মসলা, পরিবেশনে", amountBn: "এক চিমটি", skipAt: [8] },
   ],
   steps: [
-    { id: 1, stage: "prepare", description: "Make a few shallow cuts in the thickest parts and spread the meat so each piece is evenly thick.", descriptionBn: "মোটা জায়গাগুলো হালকা চিরে মাংস মেলে দিন, যেন সব দিক সমান পুরু হয়।", clip: { start: 18, end: 34 } },
-    { id: 2, stage: "prepare", description: "Mix the garlic, ginger, crushed fried onions, chili, cumin, coriander, salt, yogurt, lemon juice, black salt and kebab masala.", descriptionBn: "রসুন, আদা, বেরেস্তা গুঁড়া, মরিচ, জিরা, ধনিয়া, লবণ, দই, লেবুর রস, বিট লবণ আর কাবাব মসলা মেশান।", clip: { start: 36, end: 74 } },
-    { id: 3, stage: "prepare", description: "Add the mustard oil and rub the marinade all over the chicken and into the cuts.", descriptionBn: "সরিষার তেল দিয়ে মসলা মুরগির সারা গায়ে আর চেরা জায়গায় ভালো করে মাখান।", clip: { start: 124, end: 136 } },
-    { id: 4, stage: "prepare", description: "Cover and refrigerate for at least 30 minutes.", descriptionBn: "ঢেকে অন্তত ৩০ মিনিট ফ্রিজে রাখুন।", timerDuration: 1800, clip: { start: 134, end: 138 } },
-    { id: 5, stage: "prepare", description: "Just before frying, add the besan and cornstarch and toss until evenly coated.", descriptionBn: "ভাজার ঠিক আগে বেসন আর কর্নফ্লাওয়ার দিয়ে সমান করে মাখান।", clip: { start: 138, end: 150 } },
+    { id: 1, stage: "prepare", description: "Cut lightly into the thick parts. Spread the meat evenly.", descriptionBn: "মোটা জায়গাগুলো হালকা চিরে নিন। মাংস সমান করে মেলে দিন।", clip: { start: 18, end: 34 } },
+    { id: 2, stage: "prepare", description: "Mix the marinade.", descriptionBn: "মাখানোর মসলা মেশান।", clip: { start: 36, end: 74 }, add: [
+      { amount: "1½ tsp", name: "garlic paste", nameBn: "রসুন বাটা", amountBn: "১½ চা চামচ" },
+      { amount: "1½ tsp", name: "ginger paste", nameBn: "আদা বাটা", amountBn: "১½ চা চামচ" },
+      { amount: "3 tbsp", name: "crushed fried onions", nameBn: "বেরেস্তা গুঁড়া", amountBn: "৩ টেবিল চামচ", optional: true },
+      { amount: "1½ tsp", name: "Kashmiri chili", nameBn: "কাশ্মীরি মরিচ", amountBn: "১½ চা চামচ" },
+      { amount: "½ tsp", name: "roasted cumin", nameBn: "ভাজা জিরা", amountBn: "½ চা চামচ", optional: true },
+      { amount: "½ tsp", name: "coriander", nameBn: "ধনিয়া", amountBn: "½ চা চামচ" },
+      { amount: "¾ tsp", name: "salt", nameBn: "লবণ", amountBn: "¾ চা চামচ" },
+      { amount: "1½ tbsp", name: "yogurt", nameBn: "টক দই", amountBn: "১½ টেবিল চামচ" },
+      { amount: "1 tbsp", name: "lemon juice", nameBn: "লেবুর রস", amountBn: "১ টেবিল চামচ", optional: true },
+      { amount: "¼ tsp", name: "black salt", nameBn: "বিট লবণ", amountBn: "¼ চা চামচ", optional: true },
+      { amount: "½ tsp", name: "kebab or garam masala", nameBn: "কাবাব বা গরম মসলা", amountBn: "½ চা চামচ" },
+    ] },
+    { id: 3, stage: "prepare", description: "Add 1 tbsp mustard oil. Rub the marinade all over and into the cuts.", descriptionBn: "১ টেবিল চামচ সরিষার তেল দিন। মসলা মুরগির সারা গায়ে আর চেরা জায়গায় মাখান।", clip: { start: 124, end: 136 } },
+    { id: 4, stage: "prepare", description: "Cover. Refrigerate for at least 30 minutes.", descriptionBn: "ঢেকে অন্তত ৩০ মিনিট ফ্রিজে রাখুন।", timerDuration: 1800, clip: { start: 134, end: 138 } },
+    { id: 5, stage: "prepare", description: "Just before frying, coat the chicken evenly.", descriptionBn: "ভাজার ঠিক আগে মুরগিতে সমান করে মাখান।", clip: { start: 138, end: 150 }, add: [
+      { amount: "3 tbsp", name: "besan (gram flour)", nameBn: "বেসন", amountBn: "৩ টেবিল চামচ" },
+      { amount: "1 tbsp", name: "cornstarch", nameBn: "কর্নফ্লাওয়ার", amountBn: "১ টেবিল চামচ" },
+    ] },
     { id: 6, stage: "fry", description: "Heat neutral oil in a heavy pan.", descriptionBn: "ভারী প্যানে তেল গরম করুন।", heat: "medium-low", clip: { start: 150, end: 154 } },
-    { id: 7, stage: "fry", description: "Fry in batches, turning now and then, 15-20 minutes, longer for big pieces. Restart the timer for each batch.", descriptionBn: "কয়েকবারে ভাগ করে ভাজুন, মাঝে মাঝে উল্টে দিন, ১৫-২০ মিনিট; বড় টুকরোয় আরও সময় লাগবে। প্রতিবার টাইমার নতুন করে চালু করুন।", timerDuration: 900, timerMax: 1200, heat: "medium-low", doneWhen: "golden and crisp, and 74°C (165°F) in the thickest part of each piece, with the thermometer not touching bone", doneWhenBn: "সোনালি আর মচমচে, আর প্রতি টুকরোর সবচেয়ে মোটা জায়গায় ৭৪°C (১৬৫°F); থার্মোমিটার যেন হাড়ে না লাগে", clip: { start: 154, end: 168 } },
-    { id: 8, stage: "finish", description: "Drain on a wire rack and sprinkle black salt or chaat masala while hot. Serve with luchi or paratha and raita.", descriptionBn: "তারের জালিতে তুলে তেল ঝরান। গরম থাকতেই বিট লবণ বা চাট মসলা ছিটান। লুচি বা পরোটা আর রায়তার সঙ্গে পরিবেশন করুন।", clip: { start: 174, end: 180 } },
+    { id: 7, stage: "fry", description: "Fry in batches for 15-20 minutes, turning now and then.", descriptionBn: "কয়েকবারে ভাগ করে ১৫-২০ মিনিট ভাজুন, মাঝে মাঝে উল্টে দিন।", timerDuration: 900, timerMax: 1200, heat: "medium-low", doneWhen: "golden and crisp, and 74°C (165°F) in the thickest part of each piece, not touching bone", doneWhenBn: "সোনালি আর মচমচে, আর প্রতি টুকরোর সবচেয়ে মোটা জায়গায় ৭৪°C (১৬৫°F), হাড়ে না লাগিয়ে", note: "Big pieces take longer. Restart the timer for each batch.", noteBn: "বড় টুকরোয় আরও সময় লাগবে। প্রতিবার টাইমার নতুন করে চালু করুন।", clip: { start: 154, end: 168 } },
+    { id: 8, stage: "finish", description: "Drain on a wire rack. Sprinkle black salt or chaat masala while hot.", descriptionBn: "তারের জালিতে তেল ঝরান। গরম থাকতেই বিট লবণ বা চাট মসলা ছিটান।", note: "Serve with luchi or paratha, and raita.", noteBn: "লুচি বা পরোটা আর রায়তার সঙ্গে পরিবেশন করুন।", clip: { start: 174, end: 180 } },
   ],
 };
 
@@ -306,21 +404,59 @@ const morogPulao: Recipe = {
     { name: "salt, to taste (the video uses about 1½ tsp in the gravy)", nameBn: "লবণ, স্বাদমতো (ভিডিওতে ঝোলে প্রায় ১½ চা চামচ)" },
   ],
   steps: [
-    { id: 1, stage: "prepare", description: "Cut the chicken into 10 medium pieces. The rice needs 30 minutes of soaking before step 10.", descriptionBn: "মুরগি মাঝারি ১০ টুকরো করুন। ১০ নম্বর ধাপের আগে চাল ৩০ মিনিট ভেজাতে হবে।", clip: { start: 10, end: 35 } },
-    { id: 2, stage: "fry", description: "Heat ½ cup oil. Add the onions, 1 cinnamon stick, 3 cardamoms and the bay leaf.", descriptionBn: "½ কাপ তেল গরম করুন। পেঁয়াজ, ১টি দারুচিনি, ৩টি এলাচ আর তেজপাতা দিন।", heat: "medium-low", clip: { start: 36, end: 42 } },
-    { id: 3, stage: "fry", description: "Cover for 5 minutes so the onions soften. Meanwhile grind the white pepper, mace, cinnamon, cloves and cardamom, and add the nutmeg.", descriptionBn: "পেঁয়াজ নরম হতে ৫ মিনিট ঢেকে রাখুন। এর মধ্যে সাদা গোলমরিচ, জয়ত্রী, দারুচিনি, লবঙ্গ আর এলাচ গুঁড়া করে জায়ফল মেশান।", timerDuration: 300, heat: "low", clip: { start: 42, end: 70 } },
-    { id: 4, skippable: true, stage: "prepare", description: "Blend the almonds, cashews and raisins with a splash of water until smooth.", descriptionBn: "কাঠবাদাম, কাজু আর কিশমিশ একটু পানি দিয়ে মিহি করে বেটে নিন।", clip: { start: 94, end: 100 } },
-    { id: 5, stage: "fry", description: "Lid off. Stir the onions often until well browned, then turn the heat low and take half of them out for later.", descriptionBn: "ঢাকনা খুলে পেঁয়াজ ঘন ঘন নেড়ে ভালো করে বাদামি করুন। তারপর আঁচ কমিয়ে অর্ধেক তুলে রাখুন, পরে লাগবে।", heat: "medium-high", doneWhen: "deep golden brown", doneWhenBn: "গাঢ় সোনালি-বাদামি হলে", clip: { start: 70, end: 78 } },
-    { id: 6, stage: "masala", description: "Stir the garlic and ginger pastes into the pot for 30-40 seconds, then add a splash of water.", descriptionBn: "হাঁড়িতে আদা-রসুন বাটা দিয়ে ৩০-৪০ সেকেন্ড নাড়ুন, তারপর একটু পানি দিন।", timerDuration: 30, timerMax: 40, heat: "low", doneWhen: "fragrant", doneWhenBn: "সুগন্ধ বের হলে", clip: { start: 78, end: 86 } },
-    { id: 7, stage: "masala", description: "Turn the heat back up, stir in the yogurt without stopping, then the nut paste, ground spices and salt. Cook about 2 minutes.", descriptionBn: "আঁচ বাড়িয়ে দই দিন, নাড়া থামাবেন না। এরপর বাদাম বাটা, গুঁড়া মসলা আর লবণ দিন। প্রায় ২ মিনিট কষান।", timerDuration: 120, doneWhen: "oil starts to separate", doneWhenBn: "তেল আলাদা হতে শুরু করলে", clip: { start: 86, end: 116 } },
-    { id: 8, stage: "masala", description: "Add the chicken and 6-7 green chilies. Stir for 3-4 minutes to coat.", descriptionBn: "মুরগি আর ৬-৭টি কাঁচা মরিচ দিন। ৩-৪ মিনিট নেড়ে মসলা মাখান।", timerDuration: 180, timerMax: 240, heat: "medium", clip: { start: 116, end: 128 } },
-    { id: 9, stage: "simmer", description: "Add the fried onions you kept, ½ cup water, ½ tsp kewra and the saffron (the video adds those two after the lid comes off). Cover 25-30 minutes, stirring often and scraping the bottom.", descriptionBn: "তুলে রাখা পেঁয়াজ, ½ কাপ পানি, ½ চা চামচ কেওড়া জল আর জাফরান দিন (ভিডিওতে শেষ দুটি ঢাকনা খোলার পর দেওয়া হয়)। ২৫-৩০ মিনিট ঢেকে রাখুন, তলা ঘষে ঘন ঘন নাড়ুন।", timerDuration: 1500, timerMax: 1800, heat: "medium-low", doneWhen: "the chicken is tender and fully cooked through", doneWhenBn: "মুরগি নরম আর ভেতর পর্যন্ত সিদ্ধ হলে", clip: { start: 128, end: 144 } },
-    { id: 10, stage: "simmer", description: "Move the chicken and about half the gravy to a bowl and cover it. Stir the drained rice into what's left in the pot.", descriptionBn: "মুরগি আর প্রায় অর্ধেক ঝোল বাটিতে তুলে ঢেকে রাখুন। হাঁড়ির বাকি ঝোলে পানি ঝরানো চাল দিয়ে নাড়ুন।", clip: { start: 164, end: 176 } },
-    { id: 11, stage: "simmer", description: "Add 6 cups hot water, 7-8 green chilies, the milk powder, shahi jeera, prunes, ¼ tsp kewra and salt (the water should taste salty). Boil uncovered.", descriptionBn: "৬ কাপ গরম পানি, ৭-৮টি কাঁচা মরিচ, গুঁড়া দুধ, শাহি জিরা, আলুবোখারা, ¼ চা চামচ কেওড়া জল আর লবণ দিন (পানি নোনতা লাগবে)। ঢাকনা ছাড়া ফোটান।", heat: "high", doneWhen: "the rice shows above the water", doneWhenBn: "চাল পানির ওপরে দেখা গেলে", clip: { start: 176, end: 194 } },
-    { id: 12, stage: "simmer", description: "Cover tightly and leave it alone to steam for 15 minutes.", descriptionBn: "শক্ত করে ঢেকে ১৫ মিনিট দমে রাখুন, নাড়বেন না।", timerDuration: 900, heat: "lowest", clip: { start: 194, end: 200 } },
-    { id: 13, stage: "finish", description: "Fluff the rice gently, then add the sugar and ghee.", descriptionBn: "পোলাও আলতো করে ঝরঝরে করুন, তারপর চিনি আর ঘি দিন।", clip: { start: 200, end: 220 } },
-    { id: 14, stage: "finish", description: "Fold in the chicken and its gravy. Turn the heat off.", descriptionBn: "মুরগি আর তুলে রাখা ঝোল আলতো করে মেশান। চুলা বন্ধ করুন।", clip: { start: 220, end: 236 } },
-    { id: 15, stage: "finish", description: "Cover and rest for 5-10 minutes before serving.", descriptionBn: "পরিবেশনের আগে ঢেকে ৫-১০ মিনিট রাখুন।", timerDuration: 300, timerMax: 600, clip: { start: 232, end: 236 } },
+    { id: 1, stage: "prepare", description: "Cut the chicken into 10 medium pieces.", descriptionBn: "মুরগি মাঝারি ১০ টুকরো করুন।", note: "Soak the rice for 30 minutes before step 10.", noteBn: "১০ নম্বর ধাপের আগে চাল ৩০ মিনিট ভেজাতে হবে।", clip: { start: 10, end: 35 } },
+    { id: 2, stage: "fry", description: "Heat the oil. Add the onions and whole spices.", descriptionBn: "তেল গরম করুন। পেঁয়াজ আর গোটা মসলা দিন।", heat: "medium-low", clip: { start: 36, end: 42 }, add: [
+      { amount: "½ cup", name: "oil", nameBn: "তেল", amountBn: "½ কাপ" },
+      { amount: "2 cups", name: "sliced onions", nameBn: "পেঁয়াজ কুচি", amountBn: "২ কাপ" },
+      { amount: "1", name: "cinnamon stick", nameBn: "দারুচিনি", amountBn: "১টি" },
+      { amount: "3", name: "cardamoms", nameBn: "এলাচ", amountBn: "৩টি" },
+      { amount: "1", name: "bay leaf", nameBn: "তেজপাতা", amountBn: "১টি" },
+    ] },
+    { id: 3, stage: "fry", description: "Cover for 5 minutes. Meanwhile, grind the spices.", descriptionBn: "৫ মিনিট ঢেকে রাখুন। এর মধ্যে মসলা গুঁড়া করুন।", timerDuration: 300, heat: "low", clip: { start: 42, end: 70 }, add: [
+      { amount: "1 tsp", name: "white pepper", nameBn: "সাদা গোলমরিচ", amountBn: "১ চা চামচ", optional: true },
+      { amount: "½ large", name: "mace blade", nameBn: "জয়ত্রী", amountBn: "বড় ½টি", optional: true },
+      { amount: "1 medium", name: "cinnamon stick", nameBn: "দারুচিনি", amountBn: "১টি মাঝারি" },
+      { amount: "2", name: "cloves", nameBn: "লবঙ্গ", amountBn: "২টি" },
+      { amount: "6-7", name: "cardamoms", nameBn: "এলাচ", amountBn: "৬-৭টি" },
+      { amount: "½ tsp", name: "grated nutmeg", nameBn: "কোরানো জায়ফল", amountBn: "½ চা চামচ", optional: true },
+    ] },
+    { id: 4, skippable: true, stage: "prepare", description: "Blend smooth with a splash of water.", descriptionBn: "একটু পানি দিয়ে মিহি করে বেটে নিন।", clip: { start: 94, end: 100 }, add: [
+      { amount: "2 tbsp", name: "almonds", nameBn: "কাঠবাদাম", amountBn: "২ টেবিল চামচ", optional: true },
+      { amount: "10", name: "cashews", nameBn: "কাজু", amountBn: "১০টি", optional: true },
+      { amount: "6-7", name: "raisins", nameBn: "কিশমিশ", amountBn: "৬-৭টি", optional: true },
+    ] },
+    { id: 5, stage: "fry", description: "Lid off. Brown the onions, stirring often. Then turn the heat low and take half out for step 9.", descriptionBn: "ঢাকনা খুলে ঘন ঘন নেড়ে পেঁয়াজ বাদামি করুন। আঁচ কমিয়ে অর্ধেক তুলে রাখুন, ৯ নম্বর ধাপে লাগবে।", heat: "medium-high", doneWhen: "deep golden brown", doneWhenBn: "গাঢ় সোনালি-বাদামি হলে", clip: { start: 70, end: 78 } },
+    { id: 6, stage: "masala", description: "Stir in the pastes for 30-40 seconds, then a splash of water.", descriptionBn: "বাটা মসলা দিয়ে ৩০-৪০ সেকেন্ড নাড়ুন, তারপর একটু পানি দিন।", timerDuration: 30, timerMax: 40, heat: "low", doneWhen: "fragrant", doneWhenBn: "সুগন্ধ বের হলে", clip: { start: 78, end: 86 }, add: [
+      { amount: "1 tbsp", name: "garlic paste", nameBn: "রসুন বাটা", amountBn: "১ টেবিল চামচ" },
+      { amount: "1¼ tbsp", name: "ginger paste", nameBn: "আদা বাটা", amountBn: "১¼ টেবিল চামচ" },
+    ] },
+    { id: 7, stage: "masala", description: "Heat back up. Stir in the yogurt without stopping, then the rest. Cook about 2 minutes.", descriptionBn: "আঁচ বাড়ান। নাড়া না থামিয়ে দই দিন, তারপর বাকিগুলো। প্রায় ২ মিনিট কষান।", timerDuration: 120, doneWhen: "oil starts to separate", doneWhenBn: "তেল আলাদা হতে শুরু করলে", clip: { start: 86, end: 116 }, add: [
+      { amount: "3 tbsp", name: "yogurt", nameBn: "টক দই", amountBn: "৩ টেবিল চামচ" },
+      { name: "nut paste", nameBn: "বাদাম বাটা", optional: true },
+      { name: "ground spices", nameBn: "গুঁড়া মসলা" },
+      { amount: "to taste", name: "salt", nameBn: "লবণ", amountBn: "স্বাদমতো" },
+    ] },
+    { id: 8, stage: "masala", description: "Add the chicken and 6-7 green chilies. Stir for 3-4 minutes.", descriptionBn: "মুরগি আর ৬-৭টি কাঁচা মরিচ দিন। ৩-৪ মিনিট নাড়ুন।", timerDuration: 180, timerMax: 240, heat: "medium", clip: { start: 116, end: 128 } },
+    { id: 9, stage: "simmer", description: "Add these. Cover for 25-30 minutes. Stir often, scraping the bottom.", descriptionBn: "এগুলো দিন। ২৫-৩০ মিনিট ঢেকে রাখুন। তলা ঘষে ঘন ঘন নাড়ুন।", timerDuration: 1500, timerMax: 1800, heat: "medium-low", doneWhen: "the chicken is tender and fully cooked through", doneWhenBn: "মুরগি নরম আর ভেতর পর্যন্ত সিদ্ধ হলে", note: "The video adds kewra and saffron after the lid comes off.", noteBn: "ভিডিওতে কেওড়া জল আর জাফরান ঢাকনা খোলার পর দেওয়া হয়।", clip: { start: 128, end: 144 }, add: [
+      { name: "fried onions", nameBn: "তুলে রাখা পেঁয়াজ" },
+      { amount: "½ cup", name: "water", nameBn: "পানি", amountBn: "½ কাপ" },
+      { amount: "½ tsp", name: "kewra water", nameBn: "কেওড়া জল", amountBn: "½ চা চামচ", optional: true },
+      { amount: "a big pinch", name: "saffron", nameBn: "জাফরান", amountBn: "বড় এক চিমটি", optional: true },
+    ] },
+    { id: 10, stage: "simmer", description: "Take out the chicken and about half the gravy. Cover the bowl. Stir the drained rice into the pot.", descriptionBn: "মুরগি আর প্রায় অর্ধেক ঝোল বাটিতে তুলে ঢেকে রাখুন। হাঁড়িতে পানি ঝরানো চাল দিয়ে নাড়ুন।", clip: { start: 164, end: 176 } },
+    { id: 11, stage: "simmer", description: "Add these. Boil without a lid.", descriptionBn: "এগুলো দিন। ঢাকনা ছাড়া ফোটান।", heat: "high", doneWhen: "the rice shows above the water", doneWhenBn: "চাল পানির ওপরে দেখা গেলে", note: "The water should taste salty.", noteBn: "পানি নোনতা লাগবে।", clip: { start: 176, end: 194 }, add: [
+      { amount: "6 cups", name: "hot water", nameBn: "গরম পানি", amountBn: "৬ কাপ" },
+      { amount: "7-8", name: "green chilies", nameBn: "কাঁচা মরিচ", amountBn: "৭-৮টি" },
+      { amount: "3 tbsp", name: "milk powder", nameBn: "গুঁড়া দুধ", amountBn: "৩ টেবিল চামচ" },
+      { amount: "½ tsp", name: "shahi jeera", nameBn: "শাহি জিরা", amountBn: "½ চা চামচ", optional: true },
+      { amount: "3-4", name: "prunes", nameBn: "আলুবোখারা", amountBn: "৩-৪টি", optional: true },
+      { amount: "¼ tsp", name: "kewra water", nameBn: "কেওড়া জল", amountBn: "¼ চা চামচ", optional: true },
+      { amount: "to taste", name: "salt", nameBn: "লবণ", amountBn: "স্বাদমতো" },
+    ] },
+    { id: 12, stage: "simmer", description: "Cover tightly. Steam for 15 minutes, no stirring.", descriptionBn: "শক্ত করে ঢেকে ১৫ মিনিট দমে রাখুন, নাড়বেন না।", timerDuration: 900, heat: "lowest", clip: { start: 194, end: 200 } },
+    { id: 13, stage: "finish", description: "Fluff the rice gently. Add ½ tsp sugar and 3 tbsp ghee.", descriptionBn: "পোলাও আলতো করে ঝরঝরে করুন। ½ চা চামচ চিনি আর ৩ টেবিল চামচ ঘি দিন।", clip: { start: 200, end: 220 } },
+    { id: 14, stage: "finish", description: "Fold in the chicken and gravy. Heat off.", descriptionBn: "মুরগি আর ঝোল আলতো করে মেশান। চুলা বন্ধ করুন।", clip: { start: 220, end: 236 } },
+    { id: 15, stage: "finish", description: "Cover and rest for 5-10 minutes.", descriptionBn: "ঢেকে ৫-১০ মিনিট রাখুন।", timerDuration: 300, timerMax: 600, clip: { start: 232, end: 236 } },
   ],
 };
 

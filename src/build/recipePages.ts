@@ -1,11 +1,15 @@
 import type { Plugin } from 'vite';
 import { APP_NAME } from '../brand';
-import type { Recipe } from '../data/recipes';
+import type { Recipe, RecipeStep } from '../data/recipes';
 
 const SITE = 'https://murgifirm.github.io';
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 export const recipePath = (recipe: Recipe) => `r/${encodeURIComponent(recipe.id)}/`;
+
+/** A whole step in one paragraph: the app shows what to add as a list. */
+const stepText = (s: RecipeStep) =>
+  [s.description, s.add && `${s.add.map((i) => [i.amount, i.name].filter(Boolean).join(' ')).join(', ')}.`, s.note].filter(Boolean).join(' ');
 
 /** What search engines and chat apps read about a recipe. Says only what the recipe says. */
 export function recipeHead(recipe: Recipe, url: string): string {
@@ -20,7 +24,7 @@ export function recipeHead(recipe: Recipe, url: string): string {
     author: recipe.credit && { '@type': 'Person', name: recipe.credit.name },
     recipeYield: recipe.servings,
     recipeIngredient: recipe.ingredients?.map((i) => [i.amount, i.name].filter(Boolean).join(' ')),
-    recipeInstructions: recipe.steps.map((s) => ({ '@type': 'HowToStep', text: s.description })),
+    recipeInstructions: recipe.steps.map((s) => ({ '@type': 'HowToStep', text: stepText(s) })),
   };
   const og = { type: 'article', title: recipe.name, description: about, url, image, site_name: APP_NAME };
   return [

@@ -20,16 +20,13 @@ const TimerTip: React.FC = () => {
     <>
       {!alarmSound && (
         <div className="timer-tip">
-          <p><strong>{t('alarmOff')}</strong></p>
+          <p>{t('alarmOff')}</p>
           <button type="button" className="row-btn" onClick={() => setAlarmSound(true)}>{t('turnOn')}</button>
         </div>
       )}
       {!seen && (
         <div className="timer-tip">
-          <p>
-            <strong>{t('tipKeepOpen')}</strong>
-            {canAsk && ` ${t('tipAllow')}`}
-          </p>
+          <p>{t('tipKeepOpen')}</p>
           {canAsk && (
             <button
               type="button"
