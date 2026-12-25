@@ -140,11 +140,11 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
       {notice}
 
       {step ? (
-        <div className="cook-body" key={step.id}>
+        <div className="cook-body">
           {showClips && recipe.video && step.clip && (
             <StepClip video={recipe.video} clip={step.clip} creditName={recipe.credit?.name} />
           )}
-          <div className="cook-text">
+          <div className="cook-text" key={step.id}>
             {looking === 'ahead' && <p className="cook-note">{t('lookingAhead')}</p>}
             <p className={text.length > 85 ? 'cook-step long' : 'cook-step'}>{text}</p>
             <Clock recipe={recipe} step={step} waiting={!looking} />
