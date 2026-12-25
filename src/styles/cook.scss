@@ -131,6 +131,9 @@
 .cook-heat { display: flex; align-items: center; gap: 0.375rem; font-size: 1.1875rem; font-weight: 700; svg { width: 22px; height: 22px; color: var(--action); } }
 .cook-when, .cook-note { font-size: 1.125rem; line-height: 1.35; color: var(--muted); b { font-weight: 700; color: var(--ink); } }
 .cook-note { font-weight: 700; }
+// Bachelor version: what the words say but this cook leaves out.
+.cook-skip { width: fit-content; padding: 0.5rem 0.875rem; border-radius: 14px; background: var(--raise); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.cook-step.skipped { &, strong { color: var(--muted); } }
 
 .cook-time {
   font-size: clamp(4.5rem, 26vw, 8rem);
@@ -402,7 +405,7 @@
 // Less room: this step's words come before the peek at the next one.
 @media (max-height: 760px) { .cook-foot:has(li, .timer-tip) .cook-after { display: none; } }
 @media (max-height: 760px) and (orientation: portrait) {
-  .cook:has(.timed, .long) .cook-after { display: none; }
+  .cook:has(.timed, .long, .cook-skip) .cook-after { display: none; }
   .cook-foot { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
   .cook-back, .cook-next { height: 60px; border-radius: 20px; }
   .cook-back { flex-basis: 60px; }

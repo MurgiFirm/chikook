@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import type { Recipe, Stage } from '../data/recipes';
 import { useT } from '../i18n';
+import { useLeftOut } from '../hooks/useLeftOut';
 import { cookUrl, navigate } from '../router';
 import { useSteps } from '../store/cookingStore';
 import Link from './Link';
@@ -10,6 +11,7 @@ import Link from './Link';
 const Method: React.FC<{ recipe: Recipe; go?: (index: number) => void }> = ({ recipe, go }) => {
   const { t, pick, digits, duration, heat } = useT();
   const steps = useSteps(recipe.id);
+  const leftOut = useLeftOut(recipe);
   const next = steps.findIndex((s) => !s.completed);
   const parts: { name?: Stage; from: number; steps: typeof steps }[] = [];
   steps.forEach((s, i) => {
@@ -25,6 +27,7 @@ const Method: React.FC<{ recipe: Recipe; go?: (index: number) => void }> = ({ re
           <ol start={part.from + 1}>
             {part.steps.map((s, k) => {
               const i = part.from + k;
+              const { whole, names } = leftOut(s);
               return (
                 <li key={s.id}>
                   <Link
@@ -36,6 +39,7 @@ const Method: React.FC<{ recipe: Recipe; go?: (index: number) => void }> = ({ re
                     <span className="step-number">{s.completed ? <Check aria-label={t('stepDone')} /> : digits(i + 1)}</span>
                     <span className="step-text">
                       <span>{pick(s.description, s.descriptionBn)}</span>
+                      {names && <strong className="step-skip">{whole ? t('skipStep') : t('leaveOut', { names })}</strong>}
                       {(s.timerDuration || s.heat) && (
                         <span className="step-more">
                           {[s.timerDuration && duration(s.timerDuration, s.timerMax), s.heat && heat(s.heat)]

@@ -67,6 +67,7 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
     doneWhenBn: text(s.doneWhenBn, `${n} "doneWhenBn"`),
     stage: stage as Stage | undefined,
     clip,
+    skippable: s.skippable === true || undefined,
   });
 }
 
@@ -116,6 +117,14 @@ function build(raw: unknown): Recipe {
   const clipsVideo = video(raw.video);
   if (!clipsVideo && steps.some((s) => s.clip)) throw new Invalid('Steps with a "clip" need a "video"');
 
+  const skipAt = (v: unknown, i: number) => {
+    if (v === undefined) return undefined;
+    if (!Array.isArray(v) || !v.length || !v.every((id) => steps.some((s) => s.id === id))) {
+      throw new Invalid(`Ingredient ${i + 1}: "skipAt" must be a list of step ids`);
+    }
+    return v as number[];
+  };
+
   return compact({
     id,
     name,
@@ -133,6 +142,7 @@ function build(raw: unknown): Recipe {
         amount: text(x.amount, `Ingredient ${i + 1}: "amount"`),
         nameBn: text(x.nameBn, `Ingredient ${i + 1}: "nameBn"`),
         amountBn: text(x.amountBn, `Ingredient ${i + 1}: "amountBn"`),
+        skipAt: skipAt(x.skipAt, i),
       })
     ),
     credit: credit(raw.credit),

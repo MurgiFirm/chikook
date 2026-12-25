@@ -24,7 +24,7 @@ Bangla gets more line height, no tightening, slightly smaller sizes.
 - **Cooking:** this step's video edge to edge, progress marks, the words, one big button. "Step 7 of 13" opens all steps; Quit is a word, not only an X. While a timer counts, the clock leads.
   On short phones the peek at the next step goes first; while an alarm rings, the video goes too.
 - **Home:** the dish on the stove (or the first one) big, the others as square pictures, buttons in the bottom bar.
-- **Recipe:** picture, name, then Ingredients or Steps as tabs. The main button stays at the bottom.
+- **Recipe:** picture, name, then Ingredients or Steps as tabs. Full recipe or Bachelor: must-haves only, and each step says what to leave out. The main button stays at the bottom.
 - **Panels** slide up from the bottom.
 
 ## Rules

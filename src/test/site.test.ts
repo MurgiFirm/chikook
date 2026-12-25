@@ -44,6 +44,18 @@ it('has Bangla for everything in the built-in recipes', () => {
   }
 });
 
+it('leaves out only what a real step adds, and never the chicken or a check that it is cooked', () => {
+  for (const r of BUILTIN_RECIPES) {
+    const nice = r.ingredients!.filter((i) => i.skipAt);
+    expect(nice.length, r.id).toBeGreaterThan(3);
+    expect(nice.some((i) => /chicken(?!,)|salt$/i.test(i.name.replace(/\(.*/, ''))), r.id).toBe(false);
+    for (const s of r.steps.filter((s) => s.skippable)) {
+      expect(s.timerDuration, `${r.id} ${s.id}`).toBeUndefined();
+      expect(nice.some((i) => i.skipAt!.includes(s.id)), `${r.id} ${s.id}`).toBe(true);
+    }
+  }
+});
+
 it('writes a page for sharing that says what the recipe says, safely', () => {
   const html = '<head><title>App</title><meta name="description" content="x" /></head>';
   const recipe: Recipe = { ...BUILTIN_RECIPES[0], id: 'x', name: 'Hot & "sour" </script>' };
