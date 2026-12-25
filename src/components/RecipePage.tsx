@@ -137,7 +137,7 @@ const RecipePage: React.FC<{ id: string }> = ({ id }) => {
   const facts = [
     recipe.servings && t('serves', { n: recipe.servings }),
     recipe.prepTime && t('prep', { n: recipe.prepTime }),
-    recipe.soakTime && t('soak', { n: recipe.soakTime }),
+    recipe.soakTime && t('soak', { n: pick(recipe.soakTime, recipe.soakTimeBn) }),
     t('steps', { n: steps.length }),
     timed > 0 && t('timed', { time: duration(timed) }),
   ].filter(Boolean);

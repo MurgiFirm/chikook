@@ -18,6 +18,7 @@
   // Keeps the last colour until the new one has poured over it.
   transition: background-color 0s 0.7s, color 0.3s;
 
+  &.prepare { --back: #23506e; --button-ink: #23506e; }
   &.fry { --back: #7a430f; --button-ink: #7a430f; }
   &.masala { --back: #a8281c; --button-ink: #a8281c; }
   &.finish { --back: #1d6638; --button-ink: #1d6638; }
@@ -30,6 +31,7 @@
 }
 
 html.dark .cook {
+  &.prepare { --back: #163a52; }
   &.fry { --back: #562d08; }
   &.masala { --back: #7d1b12; }
   &.finish { --back: #124a27; }
@@ -82,6 +84,7 @@ html.dark .cook {
   background: #fff;
 
   // On white, whatever the theme.
+  .prepare { --stage: #23506e; }
   .fry { --stage: #7a430f; }
   .masala { --stage: #a8281c; }
   .finish { --stage: #1d6638; }

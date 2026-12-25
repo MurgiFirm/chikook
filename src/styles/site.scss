@@ -11,6 +11,7 @@
   --on-action: #ffffff;
 
   // Stage colours as marks on the page.
+  --prepare: #23506e;
   --fry: #7a430f;
   --masala: #a8281c;
   --simmer: #e8a700;
@@ -30,6 +31,7 @@ html.dark {
   --soft: #261e1a;
   --action: #c9392b;
 
+  --prepare: #4483a8;
   --fry: #b06a2a;
   --masala: #db4d3f;
   --simmer: #e8a700;
@@ -144,6 +146,7 @@ html.dark .facts.now { color: var(--masala); }
   i { transition: opacity 0.4s; }
 }
 
+.prepare { --stage: var(--prepare); }
 .fry { --stage: var(--fry); }
 .masala { --stage: var(--masala); }
 .simmer { --stage: var(--simmer); }

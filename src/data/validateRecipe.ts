@@ -53,8 +53,8 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
     clip = { start: c.start, end: c.end };
   }
   const stage = text(s.stage, `${n} "stage"`);
-  if (stage && !['fry', 'masala', 'simmer', 'finish'].includes(stage)) {
-    throw new Invalid(`${n} "stage" must be "fry", "masala", "simmer" or "finish"`);
+  if (stage && !['prepare', 'fry', 'masala', 'simmer', 'finish'].includes(stage)) {
+    throw new Invalid(`${n} "stage" must be "prepare", "fry", "masala", "simmer" or "finish"`);
   }
   return compact({
     id: s.id,
@@ -115,6 +115,7 @@ function build(raw: unknown): Recipe {
     servings: text(raw.servings, '"servings"'),
     prepTime: text(raw.prepTime, '"prepTime"'),
     soakTime: text(raw.soakTime, '"soakTime"'),
+    soakTimeBn: text(raw.soakTimeBn, '"soakTimeBn"'),
     ingredients: list(raw.ingredients, '"ingredients"', (x, i): Ingredient =>
       compact({
         name: required(x.name, `Ingredient ${i + 1}: "name"`),
