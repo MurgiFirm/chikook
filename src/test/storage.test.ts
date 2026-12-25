@@ -43,3 +43,24 @@ it('works without saving when storage is blocked', async () => {
   useTimerStore.getState().start({ recipeId: 'quick', stepId: 1, dish: 'Rice', label: '', duration: 60 });
   expect(useTimerStore.getState().timers).toHaveLength(1);
 });
+
+it('picks up changes from another open copy, but keeps its own open recipe', async () => {
+  const listeners: Record<string, (e: { key: string }) => void> = {};
+  vi.stubGlobal('addEventListener', (type: string, f: (e: { key: string }) => void) => (listeners[type] = f));
+  vi.stubGlobal('document', { addEventListener: () => {} });
+  const { keepCopiesInStep } = await import('../store/sync');
+  const { useTimerStore } = await import('../store/timerStore');
+  const { useRecipeStore } = await import('../store/recipeStore');
+  keepCopiesInStep();
+  useRecipeStore.getState().setActiveRecipe('here');
+  useTimerStore.getState().start({ recipeId: 'quick', stepId: 1, dish: 'Rice', label: '', duration: 60 });
+
+  save('timers', { timers: [] });
+  listeners.storage({ key: 'timers' });
+  save('recipe-library', { custom: [], hidden: [], activeRecipeId: 'there' }, 1);
+  listeners.storage({ key: 'recipe-library' });
+
+  expect(useTimerStore.getState().timers).toEqual([]);
+  expect(useRecipeStore.getState().activeRecipeId).toBe('here');
+  vi.unstubAllGlobals();
+});

@@ -13,6 +13,9 @@ const combine = (custom: Recipe[], hidden: string[]) => [
   ...custom.filter((c) => !isBuiltin(c.id)),
 ];
 
+/** True while reading what another open copy of the app saved. */
+let syncing = false;
+
 interface Saved {
   /** Imported recipes. Only these are stored on the phone. */
   custom: Recipe[];
@@ -94,7 +97,10 @@ export const useRecipeStore = create<RecipeLibraryStore>()(
         const s: Saved = {
           custom: savedRecipes(old.custom),
           hidden: Array.isArray(old.hidden) ? old.hidden : [],
-          activeRecipeId: typeof old.activeRecipeId === 'string' ? old.activeRecipeId : null,
+          // Each open copy of the app keeps its own open recipe.
+          activeRecipeId: syncing
+            ? current.activeRecipeId
+            : typeof old.activeRecipeId === 'string' ? old.activeRecipeId : null,
         };
         // Someone who deleted the old curry doesn't get the new one pushed back.
         s.hidden = s.hidden.map((id) => (id === OLD_CURRY_ID ? villageChickenCurry.id : id));
@@ -103,3 +109,10 @@ export const useRecipeStore = create<RecipeLibraryStore>()(
     }
   )
 );
+
+/** Takes over another copy's recipes, but not which one it has open. */
+export function syncRecipes() {
+  syncing = true;
+  void useRecipeStore.persist.rehydrate();
+  syncing = false;
+}

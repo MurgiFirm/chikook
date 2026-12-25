@@ -145,6 +145,8 @@ export const useTimerStore = create<TimerStore>()(
           const now = Date.now();
           const done = (t: Timer) => t.status === 'running' && secondsLeft(t, now) <= 0;
           if (!get().timers.some(done)) return;
+          // Another open copy may have stopped it while this one was asleep.
+          void useTimerStore.persist.rehydrate();
           set((s) => ({
             timers: s.timers.map((t) => (done(t) ? { ...t, status: 'ringing', remaining: 0 } : t)),
           }));
