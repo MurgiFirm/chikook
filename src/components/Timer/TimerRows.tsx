@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { AlarmClock, Check, ChevronDown, Pause, Play, Plus, RotateCcw, Square } from 'lucide-react';
+import { AlarmClock, Check, ChevronDown, ChevronRight, Pause, Play, Plus, RotateCcw, Square } from 'lucide-react';
 import { useNow } from '../../hooks/useNow';
 import { useT } from '../../i18n';
+import { cookUrl, navigate, useRoute } from '../../router';
 import { canTick, useCookingStore, useSteps } from '../../store/cookingStore';
 import { bySoonest, secondsLeft, useTimerStore, type Timer } from '../../store/timerStore';
 import { finishedAgo, timerWords } from '../../timerWords';
+import { undoable } from '../../undo';
+import Link from '../Link';
 import TimerTip from './TimerTip';
 
 const Row: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
@@ -15,6 +18,14 @@ const Row: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
   const steps = useSteps(timer.recipeId);
   const [open, setOpen] = useState(false);
   const { name, label, range } = timerWords(timer, words);
+  const ringing = timer.status === 'ringing';
+
+  // The way to a step from anywhere but its own cooking screen.
+  const route = useRoute();
+  const at = steps.findIndex((s) => s.id === timer.stepId);
+  const elsewhere = at >= 0 && !(route.page === 'cook' && route.id === timer.recipeId);
+  const url = cookUrl(timer.recipeId);
+  const go = () => navigate(url, { step: at });
 
   const more = (
     <button type="button" className="row-btn" onClick={() => addTime(timer.id, 120)}>
@@ -22,20 +33,26 @@ const Row: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
     </button>
   );
   const stop = (
-    <button type="button" className="row-btn" onClick={() => remove(timer.id)}>
+    <button type="button" className="row-btn" onClick={() => (ringing ? remove(timer.id) : undoable('timerStopped', () => remove(timer.id), timer))}>
       <Square /> {t('stop')}
     </button>
   );
 
-  if (timer.status === 'ringing') {
-    const step = steps.find((s) => s.id === timer.stepId);
+  if (ringing) {
+    const step = steps[at];
     const canDone = !!step && !step.completed && canTick(steps, timer.stepId);
     return (
       <li className="timer-row ringing">
         <p className="ring-title">
           <AlarmClock aria-hidden="true" /> {t('timesUp')}
         </p>
-        <p className="ring-name">{name}</p>
+        {elsewhere ? (
+          <Link href={url} go={go} className="ring-name">
+            {name} <ChevronRight aria-hidden="true" />
+          </Link>
+        ) : (
+          <p className="ring-name">{name}</p>
+        )}
         <p>{finishedAgo(timer, now, words)}</p>
         {range && <p>{t('checkIt', { time: range })}</p>}
         <div className="row-btns">
@@ -75,10 +92,15 @@ const Row: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
       {open && (
         <div className="row-btns">
           {more}
-          <button type="button" className="row-btn" onClick={() => restart(timer.id)}>
+          <button type="button" className="row-btn" onClick={() => undoable('timerRestarted', () => restart(timer.id), timer)}>
             <RotateCcw /> {t('restart')}
           </button>
           {stop}
+          {elsewhere && (
+            <Link href={url} go={go} className="row-btn">
+              {t('openStep')} <ChevronRight />
+            </Link>
+          )}
         </div>
       )}
     </li>

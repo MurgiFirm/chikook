@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2 } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
 import { useBarColor } from '../hooks/useBarColor';
@@ -9,6 +9,7 @@ import { startStepTimer, useCookingStore, useSteps, type CookingStep } from '../
 import { useSettingsStore } from '../store/settingsStore';
 import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
 import { finishedAgo, timerWords } from '../timerWords';
+import { undoable } from '../undo';
 import Finish from './Finish';
 import LangSwitch from './LangSwitch';
 import StepClip from './StepClip';
@@ -62,7 +63,7 @@ const Clock: React.FC<{ recipe: Recipe; step: CookingStep; waiting: boolean }> =
           <button type="button" onClick={() => pause(timer.id)}><Pause /> {t('pause')}</button>
         )}
         <button type="button" onClick={() => addTime(timer.id, 120)}><Plus /> {t('plus2')}</button>
-        <button type="button" className="icon-btn" onClick={() => restart(timer.id)} aria-label={t('restart')}><RotateCcw /></button>
+        <button type="button" className="icon-btn" onClick={() => (ringing ? restart(timer.id) : undoable('timerRestarted', () => restart(timer.id), timer))} aria-label={t('restart')}><RotateCcw /></button>
       </div>
     </div>
   );
@@ -84,16 +85,23 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
   const step = steps.at(index);
   const looking = index === next ? null : index < next ? 'behind' : 'ahead';
 
+  const counting = useTimerStore((s) => s.timers.find((x) => step && x.id === timerId(recipe.id, step.id) && x.status !== 'ringing'));
+  const movedAt = useRef(0);
+
   const goTo = (i: number) => setPinned(i === next ? null : i);
   const exit = () => goUp(recipeUrl(recipe.id));
 
   const forward = () => {
-    if (!step) return;
+    // The second half of a double tap would skip a step.
+    if (!step || Date.now() - movedAt.current < 500) return;
+    movedAt.current = Date.now();
     if (looking === 'ahead') setPinned(null);
     else if (looking === 'behind') goTo(index + 1);
     else {
       setPinned(null);
-      toggleStep(recipe.id, step.id);
+      const tick = () => toggleStep(recipe.id, step.id);
+      if (counting) undoable('timerStopped', tick, counting);
+      else tick();
     }
   };
 
@@ -145,7 +153,7 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
           </div>
         </div>
       ) : (
-        <Finish recipe={recipe} />
+        <Finish recipe={recipe} back={() => goTo(steps.length - 1)} />
       )}
 
       <div className="cook-foot">

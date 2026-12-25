@@ -8,6 +8,7 @@ import RecipePage from './components/RecipePage';
 import Settings from './components/Settings';
 import QuickTimer from './components/Timer/QuickTimer';
 import TimerBar from './components/Timer/TimerBar';
+import UndoSnack from './components/UndoSnack';
 import { useBarColor } from './hooks/useBarColor';
 import { useTheme } from './hooks/useTheme';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
@@ -52,6 +53,7 @@ function App() {
   return (
     <>
       <OfflineIndicator />
+      <UndoSnack />
 
       {cooking ? (
         <CookMode

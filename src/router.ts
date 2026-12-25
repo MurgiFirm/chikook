@@ -25,12 +25,20 @@ interface Entry {
   panel?: Panel;
   /** The address this one was opened from, so going up can use Back. */
   from?: string;
+  /** How many entries above the home page this is, if we came from there. */
+  deep?: number;
   /** The step to open cooking at. */
   step?: number;
 }
 const entry = (): Entry => history.state ?? {};
 const here = () => location.pathname + location.hash;
 const read = (): Route => ({ ...parse(location.pathname, location.hash), panel: entry().panel });
+
+const deeper = () => {
+  const { page, panel } = read();
+  const deep = page === 'home' && !panel ? 0 : entry().deep;
+  return deep === undefined ? undefined : deep + 1;
+};
 
 let current: Route | null = null;
 const listeners = new Set<() => void>();
@@ -52,8 +60,8 @@ function subscribe(listener: () => void) {
 export const useRoute = () => useSyncExternalStore(subscribe, () => (current ??= read()));
 
 export function navigate(url: string, { replace = false, step }: { replace?: boolean; step?: number } = {}) {
-  if (replace) history.replaceState({ from: entry().from, step }, '', url);
-  else history.pushState({ from: here(), step }, '', url);
+  if (replace) history.replaceState({ from: entry().from, deep: entry().deep, step }, '', url);
+  else history.pushState({ from: here(), deep: deeper(), step }, '', url);
   changed();
   window.scrollTo(0, 0);
 }
@@ -64,12 +72,19 @@ export function goUp(url: string) {
   else navigate(url, { replace: true });
 }
 
+/** Home from any depth, taking the pages above it out of history: Back then leaves the app. */
+export function goHome() {
+  const { deep } = entry();
+  if (deep) history.go(-deep);
+  else navigate(homeUrl, { replace: true });
+}
+
 /** The step cooking was asked to open at. Used once, so a reload doesn't jump back to it. */
 export const stepAsked = () => entry().step ?? null;
 export const forgetStepAsked = () => history.replaceState({ ...entry(), step: undefined }, '');
 
 export function openPanel(panel: Panel) {
-  history.pushState({ from: here(), panel }, '');
+  history.pushState({ from: here(), deep: deeper(), panel }, '');
   changed();
 }
 

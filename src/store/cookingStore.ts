@@ -19,6 +19,9 @@ export const canTick = (steps: CookingStep[], stepId: number) => {
   return index >= 0 && steps.slice(0, index).every((s) => s.completed);
 };
 
+/** Shorter timers wait for a tap: 30 seconds would be over before the step is read. */
+const STARTS_ITSELF = 120;
+
 /** Starts the timer belonging to a step, unless it already has one. */
 export function startStepTimer(recipe: Recipe, step: CookingStep) {
   const timers = useTimerStore.getState();
@@ -82,14 +85,15 @@ export const useCookingStore = create<CookingStore>()(
             ...get().progress,
             [recipeId]: completed ? [...done, stepId] : done.filter((id) => !later.includes(id)),
           },
+          // Cooked: the next time starts with nothing ready.
+          got: completed && index === steps.length - 1 ? without(get().got, recipeId) : get().got,
         });
 
         const next = steps[index + 1];
         if (completed) {
           playChime();
           useTimerStore.getState().remove(timerId(recipeId, stepId));
-          // The next step's timer starts by itself.
-          if (next && !next.completed) startStepTimer(recipe, next);
+          if (next && !next.completed && (next.timerDuration ?? 0) >= STARTS_ITSELF) startStepTimer(recipe, next);
         } else {
           useTimerStore.getState().removeWhere((t) => t.recipeId === recipeId && later.includes(t.stepId));
         }

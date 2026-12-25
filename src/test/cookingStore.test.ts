@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { canTick, stepsOf, useCookingStore } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
 import { useTimerStore } from '../store/timerStore';
+import { undoable, useUndo } from '../undo';
 
 const steps = [
   { id: 1, description: 'First' },
   { id: 2, description: 'Second' },
-  { id: 3, description: 'Third', timerDuration: 60 },
+  { id: 3, description: 'Third', timerDuration: 180 },
 ];
 const recipe = (id: string) => ({ id, name: id, description: '', steps });
 
@@ -47,6 +48,39 @@ describe('cooking steps', () => {
     tick('a', 1, 2);
     tick('a', 2);
     expect(timers()).toEqual([]);
+  });
+
+  it('leaves a timer of seconds for a tap', () => {
+    const short = [steps[0], { id: 2, description: 'Stir', timerDuration: 30 }];
+    useRecipeStore.setState({ recipes: [{ ...recipe('a'), steps: short }] });
+    tick('a', 1);
+    expect(timers()).toEqual([]);
+  });
+
+  it('forgets which ingredients were ready once the dish is done', () => {
+    cooking().toggleGot('a', 'salt');
+    tick('a', 1, 2);
+    expect(cooking().got.a).toEqual(['salt']);
+    tick('a', 3);
+    expect(cooking().got.a).toBeUndefined();
+  });
+
+  it('gives back a running timer lost to a stray tap', () => {
+    tick('a', 1, 2);
+    const [timer] = useTimerStore.getState().timers;
+    undoable('timerStopped', () => tick('a', 3), timer);
+    expect(timers()).toEqual([]);
+    useUndo.getState().offer?.undo();
+    expect(done('a')).toEqual([1, 2]);
+    expect(useTimerStore.getState().timers).toEqual([timer]);
+    expect(useUndo.getState().offer).toBeNull();
+  });
+
+  it('no longer offers a timer back once cooking has moved on', () => {
+    tick('a', 1, 2);
+    undoable('timerStopped', () => tick('a', 3), useTimerStore.getState().timers[0]);
+    tick('b', 1);
+    expect(useUndo.getState().offer).toBeNull();
   });
 
   it('starts over one recipe only', () => {
