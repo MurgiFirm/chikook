@@ -53,7 +53,10 @@ const Clock: React.FC<{ recipe: Recipe; step: CookingStep; waiting: boolean }> =
           </p>
         </>
       ) : (
-        <p className={left.length > 5 ? 'cook-time long' : 'cook-time'} role="timer">{left}</p>
+        <p className={left.length > 5 ? 'cook-time long' : 'cook-time'} role="timer">
+          {/* The last ten seconds beat. */}
+          {!paused && secondsLeft(timer, now) <= 10 ? <span className="beat" key={left}>{left}</span> : left}
+        </p>
       )}
       <div className="cook-sub">
         {!ringing && heatWords}
@@ -87,17 +90,23 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
 
   const counting = useTimerStore((s) => s.timers.find((x) => step && x.id === timerId(recipe.id, step.id) && x.status !== 'ringing'));
   const movedAt = useRef(0);
+  // Which way the next step comes in from.
+  const [way, setWay] = useState<'on' | 'back'>('on');
 
-  const goTo = (i: number) => setPinned(i === next ? null : i);
+  const goTo = (i: number) => {
+    setWay(i < index ? 'back' : 'on');
+    setPinned(i === next ? null : i);
+  };
   const exit = () => goUp(recipeUrl(recipe.id));
 
   const forward = () => {
     // The second half of a double tap would skip a step.
     if (!step || Date.now() - movedAt.current < 500) return;
     movedAt.current = Date.now();
-    if (looking === 'ahead') setPinned(null);
+    if (looking === 'ahead') goTo(next);
     else if (looking === 'behind') goTo(index + 1);
     else {
+      setWay('on');
       setPinned(null);
       const tick = () => toggleStep(recipe.id, step.id);
       if (counting) undoable('timerStopped', tick, counting);
@@ -110,7 +119,8 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
   const text = step ? pick(step.description, step.descriptionBn) : '';
 
   return (
-    <main className={`cook ${stage}`}>
+    <main className={`cook ${stage} go-${way}`}>
+      <span className="cook-pour" key={stage} aria-hidden="true" />
       <header className="cook-top">
         <button type="button" className="icon-btn" onClick={exit} aria-label={t('method')}>
           <ArrowLeft />
@@ -125,7 +135,7 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
         <LangSwitch />
       </header>
       <div className="cook-strip">
-        <Strip steps={steps} done={steps.filter((s) => s.completed).map((s) => s.id)} current={index} />
+        <Strip steps={steps} done={steps.filter((s) => s.completed).map((s) => s.id)} current={index} timer={counting} />
       </div>
       {notice}
 

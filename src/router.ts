@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 /** What is open on top of a page. It has its own history entry, so the phone's Back closes it. */
 export type Panel = 'settings' | 'timer' | 'import';
@@ -29,6 +30,8 @@ interface Entry {
   deep?: number;
   /** The step to open cooking at. */
   step?: number;
+  /** How far down the page was when it was left. */
+  y?: number;
 }
 const entry = (): Entry => history.state ?? {};
 const here = () => location.pathname + location.hash;
@@ -42,28 +45,49 @@ const deeper = () => {
 
 let current: Route | null = null;
 const listeners = new Set<() => void>();
-const changed = () => {
+/** Shows the new address. Between pages, and when a panel closes, the browser animates from the old picture to the new. */
+function show(before: Route | null, swiped = false) {
   closing = false;
-  current = read();
-  listeners.forEach((f) => f());
+  const after = read();
+  const { y } = entry();
+  const update = () => {
+    // On screen before scrolling: the old page may be too short.
+    flushSync(() => {
+      current = after;
+      listeners.forEach((f) => f());
+    });
+    if (y !== undefined) window.scrollTo(0, y);
+  };
+  const where = (r: Route) => (r.page === 'home' ? '' : `${r.page} ${r.id}`);
+  const moves = before && (where(before) !== where(after) || (before.panel && !after.panel));
+  const still = swiped || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!moves || still || !document.startViewTransition) return update();
+  // Rejected when a newer move cuts it short. The page has still changed.
+  document.startViewTransition(update).ready.catch(() => {});
+}
+// A phone that slides the page itself on a swipe back needs no second animation.
+const popped = (e: PopStateEvent) => show(current, e.hasUAVisualTransition);
+
+const push = (state: Entry, url?: string) => {
+  history.replaceState({ ...entry(), y: window.scrollY }, '');
+  history.pushState(state, '', url);
 };
 
 function subscribe(listener: () => void) {
-  if (!listeners.size) window.addEventListener('popstate', changed);
+  if (!listeners.size) window.addEventListener('popstate', popped);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (!listeners.size) window.removeEventListener('popstate', changed);
+    if (!listeners.size) window.removeEventListener('popstate', popped);
   };
 }
 
 export const useRoute = () => useSyncExternalStore(subscribe, () => (current ??= read()));
 
 export function navigate(url: string, { replace = false, step }: { replace?: boolean; step?: number } = {}) {
-  if (replace) history.replaceState({ from: entry().from, deep: entry().deep, step }, '', url);
-  else history.pushState({ from: here(), deep: deeper(), step }, '', url);
-  changed();
-  window.scrollTo(0, 0);
+  if (replace) history.replaceState({ from: entry().from, deep: entry().deep, step, y: 0 }, '', url);
+  else push({ from: here(), deep: deeper(), step, y: 0 }, url);
+  show(current);
 }
 
 /** To the page above this one. Uses Back when we came from there, so history doesn't pile up. */
@@ -84,8 +108,8 @@ export const stepAsked = () => entry().step ?? null;
 export const forgetStepAsked = () => history.replaceState({ ...entry(), step: undefined }, '');
 
 export function openPanel(panel: Panel) {
-  history.pushState({ from: here(), deep: deeper(), panel }, '');
-  changed();
+  push({ from: here(), deep: deeper(), panel });
+  show(current);
 }
 
 let closing = false;

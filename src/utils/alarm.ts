@@ -76,9 +76,10 @@ export const stopAlarm = () => {
   if ('vibrate' in navigator) navigator.vibrate(0);
 };
 
-/** A soft rising chime when a step is ticked. */
+/** A soft rising chime and a light buzz when a step is ticked. */
 export const playChime = () => {
   if (!useSettingsStore.getState().tapSound) return;
+  if ('vibrate' in navigator) navigator.vibrate(12);
   try {
     const t = audio().currentTime;
     tone('sine', 523.25, t, 0.55, 0.28);
