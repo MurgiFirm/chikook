@@ -8,17 +8,19 @@ const Picture: React.FC<{ recipe: Recipe; large?: boolean }> = ({ recipe, large 
   const { t, recipeName } = useT();
   const sizes = large ? ['maxresdefault', 'hqdefault'] : ['mqdefault'];
   const [attempt, setAttempt] = useState(0);
+  // The same dish on the next page: the picture moves there.
+  const style = { viewTransitionName: `dish-${CSS.escape(recipe.id)}` };
   const next = () => setAttempt((n) => n + 1);
 
   if (!recipe.video || attempt >= sizes.length) {
     return (
-      <span className="picture none">
+      <span className="picture none" style={style}>
         <CookingPot aria-hidden="true" />
       </span>
     );
   }
   return (
-    <span className="picture">
+    <span className="picture" style={style}>
       <img
         src={`https://i.ytimg.com/vi/${recipe.video.youtubeId}/${sizes[attempt]}.jpg`}
         alt={large ? t('pictureOf', { name: recipeName(recipe) }) : ''}

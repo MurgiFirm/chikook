@@ -16,7 +16,14 @@ const Finish: React.FC<{ recipe: Recipe; back: () => void }> = ({ recipe, back }
   const seeOffer = useSettingsStore((s) => s.seeInstallOffer);
   return (
     <div className="cook-body cook-finished">
-      <Picture recipe={recipe} large />
+      <div className="served">
+        <Picture recipe={recipe} large />
+        <svg className="steam" viewBox="0 0 120 80" aria-hidden="true">
+          <path d="M30 76c-10-14 10-22 0-36s8-18 2-30" />
+          <path d="M60 76c10-14-10-22 0-36s-8-18-2-30" />
+          <path d="M90 76c-10-14 10-22 0-36s8-18 2-30" />
+        </svg>
+      </div>
       <div className="cook-text" role="status">
         <p className="cook-step">{t('ready', { name: recipeName(recipe) })}</p>
         <p className="cook-when">{t('enjoy')}</p>

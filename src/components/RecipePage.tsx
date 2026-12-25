@@ -29,7 +29,7 @@ const Ingredients: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
           <li key={i.name}>
             <label>
               <input type="checkbox" checked={got.includes(i.name)} onChange={() => toggle(recipe.id, i.name)} />
-              <span>{pick(i.name, i.nameBn)}</span>
+              <span><span className="got">{pick(i.name, i.nameBn)}</span></span>
               <strong>{amount(i)}</strong>
             </label>
           </li>
