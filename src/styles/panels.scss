@@ -140,6 +140,8 @@
 
   svg { flex: none; width: 20px; height: 20px; }
 }
+.snack:has(button) { padding-block: 0.25rem; }
+.snack button { min-height: 48px; padding: 0 0.5rem; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 html.dark .snack { background: #f7f1ec; color: #181310; }
 
 .error-screen {

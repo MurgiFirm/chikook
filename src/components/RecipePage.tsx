@@ -156,6 +156,14 @@ const RecipePage: React.FC<{ id: string }> = ({ id }) => {
             <Strip steps={recipe.steps} done={steps.filter((s) => s.completed).map((s) => s.id)} />
             <StripKey steps={recipe.steps} />
             <p className="facts">{facts.join(' · ')}</p>
+            {done > 0 && (
+              <p className="progress">
+                {t('doneOf', { n: done, total: steps.length })}
+                <button type="button" onClick={startOver}>
+                  <RotateCcw /> {t(sureOver ? 'tapAgain' : 'startOver')}
+                </button>
+              </p>
+            )}
           </div>
         </div>
 
@@ -193,11 +201,6 @@ const RecipePage: React.FC<{ id: string }> = ({ id }) => {
             </>
           )}
           <p className="recipe-tools">
-            {done > 0 && (
-              <button type="button" className="btn small" onClick={startOver}>
-                <RotateCcw /> {t(sureOver ? 'tapAgain' : 'startOver')}
-              </button>
-            )}
             <button type="button" className="btn small" onClick={remove}>
               <Trash2 /> {t(sureDelete ? 'tapAgain' : 'deleteRecipe')}
             </button>

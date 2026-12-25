@@ -51,6 +51,11 @@ export const en = {
   writtenRecipe: 'Written recipe',
 
   back: 'Back',
+  undo: 'Undo',
+  timerStopped: 'Timer stopped',
+  timerRestarted: 'Timer restarted',
+  openStep: 'Open this step',
+  doneOf: '{n} of {total} steps done',
   doneNext: 'Done, next',
   finishStep: 'Finish',
   next: 'Next',
@@ -194,6 +199,11 @@ export const bn: Record<Key, string> = {
   writtenRecipe: 'লেখা রেসিপি',
 
   back: 'আগের ধাপ',
+  undo: 'ফিরিয়ে আনুন',
+  timerStopped: 'টাইমার বন্ধ হয়েছে',
+  timerRestarted: 'টাইমার আবার শুরু হয়েছে',
+  openStep: 'এই ধাপে যান',
+  doneOf: '{total}টির মধ্যে {n}টি ধাপ হয়েছে',
   doneNext: 'হয়েছে, পরের ধাপ',
   finishStep: 'রান্না শেষ',
   next: 'পরের ধাপ',
