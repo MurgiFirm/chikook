@@ -21,10 +21,10 @@
   figcaption { flex: none; display: flex; align-items: center; padding: 0 0.5rem; }
   .icon-btn svg { width: 22px; height: 22px; }
   a, .step-clip-note button { min-height: 48px; display: inline-flex; align-items: center; gap: 0.375rem; color: inherit; font-weight: 600; text-underline-offset: 4px; cursor: pointer; }
-  a { padding: 0 0.5rem; font-size: 0.9375rem; color: var(--muted); text-decoration: none; svg { width: 15px; height: 15px; } }
+  a { padding: 0 0.5rem; font-size: var(--s); color: var(--muted); text-decoration: none; svg { width: 15px; height: 15px; } }
   .step-clip-note button { text-decoration: underline; svg { width: 18px; height: 18px; } }
 }
-.step-clip-note { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; color: var(--muted); font-weight: 500; }
+.step-clip-note { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; color: var(--muted); font-weight: 400; }
 .step-clip-box { flex: 1; min-height: 0; position: relative; background: #04140d; }
 .step-clip-player { position: absolute; inset: 0; transition: opacity 0.4s; &.waiting { opacity: 0; } }
 .step-clip-wait {
@@ -76,12 +76,13 @@
   gap: 0.375rem;
   border-radius: 16px;
   background: var(--raise);
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: var(--m);
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.12s;
 
+  small { font-size: var(--s); font-weight: 400; color: var(--muted); }
   svg { width: 20px; height: 20px; flex: none; }
   &:active { transform: scale(0.96); }
 }
@@ -94,7 +95,7 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: 0.25rem 1.25rem 0;
+  padding: 0.5rem 1.25rem 0;
   scrollbar-width: none;
 
   // Fades out where there is more to scroll to.
@@ -111,33 +112,40 @@
 @keyframes step-in { from { transform: translateX(calc(var(--way, 1) * 40px)); opacity: 0; } }
 
 .cook-step {
-  font-size: clamp(1.625rem, 7.7vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.16;
+  font-size: clamp(1.625rem, 7.4vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.18;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 
-  strong { font-weight: 800; color: var(--action); white-space: nowrap; }
-  &.long { font-size: clamp(1.3125rem, 6vw, 1.75rem); line-height: 1.22; }
-  &:lang(bn) { line-height: 1.34; letter-spacing: 0; word-spacing: 0.08em; font-size: clamp(1.5rem, 6.8vw, 2rem); }
-  &.long:lang(bn) { font-size: clamp(1.25rem, 5.5vw, 1.625rem); }
-  &.longer, &.longer:lang(bn) { font-size: clamp(1.1875rem, 5.1vw, 1.5rem); font-weight: 600; }
+  strong { font-weight: inherit; color: var(--action); white-space: nowrap; }
   // The clock leads while it counts.
-  .timed & { font-size: clamp(1.25rem, 5.7vw, 1.625rem); line-height: 1.24; }
-  .timed &:lang(bn) { font-size: clamp(1.1875rem, 5.2vw, 1.5rem); line-height: 1.38; }
+  &.long, .timed & { font-size: clamp(1.3125rem, 5.9vw, 1.625rem); line-height: 1.24; }
+  &:lang(bn) { font-size: clamp(1.5rem, 6.6vw, 1.875rem); line-height: 1.36; letter-spacing: 0; word-spacing: 0.08em; }
+  &.long:lang(bn), .timed &:lang(bn) { font-size: clamp(1.25rem, 5.4vw, 1.5rem); }
+}
+// What goes in, the amount first. Up to three in big letters, more than that two to a line.
+.cook-add {
+  list-style: none;
+  display: grid;
+  gap: 0.25rem 1rem;
+  font-size: var(--l);
+  line-height: 1.3;
+
+  strong { font-weight: 600; color: var(--action); }
+  &:has(li:nth-child(4)) { grid-template-columns: 1fr 1fr; gap: 0.375rem 1rem; font-size: var(--m); }
 }
 // No video: the words can be bigger.
-.cook > .steps-bar:first-child ~ .cook-body .cook-step:not(.long) { font-size: clamp(2rem, 9.6vw, 2.75rem); }
-.cook-heat { display: flex; align-items: center; gap: 0.375rem; font-size: 1.1875rem; font-weight: 700; svg { width: 22px; height: 22px; color: var(--action); } }
-.cook-when, .cook-note { font-size: 1.125rem; line-height: 1.35; color: var(--muted); b { font-weight: 700; color: var(--ink); } }
-.cook-note { font-weight: 700; }
+.cook > .steps-bar:first-child ~ .cook-body .cook-step:not(.long) { font-size: var(--title); }
+.cook-fact { display: flex; gap: 0.5rem; font-size: var(--m); line-height: 1.35; svg { flex: none; width: 22px; height: 22px; color: var(--action); } }
+.cook-small, .cook-note { font-size: var(--s); line-height: 1.35; color: var(--muted); }
 // Bachelor version: what the words say but this cook leaves out.
-.cook-skip { width: fit-content; padding: 0.5rem 0.875rem; border-radius: 14px; background: var(--raise); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.cook-skip { width: fit-content; padding: 0.5rem 0.875rem; border-radius: 14px; background: var(--raise); font-size: var(--m); font-weight: 600; line-height: 1.35; }
 .cook-step.skipped { &, strong { color: var(--muted); } }
 
 .cook-time {
   font-size: clamp(4.5rem, 26vw, 8rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.03em;
   color: var(--action);
@@ -164,7 +172,7 @@
   color: var(--ink);
   animation: ring 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
-.cook-ago { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.cook-ago { font-size: var(--m); font-weight: 600; line-height: 1.3; }
 @keyframes ring {
   0% { box-shadow: 0 2px 0 0 rgb(255 255 255 / 0.5); }
   70%, 100% { box-shadow: 0 2px 0 16px rgb(255 255 255 / 0); }
@@ -172,6 +180,7 @@
 
 .cook-buttons {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.625rem;
 
@@ -186,8 +195,8 @@
     border-radius: 18px;
     background: var(--raise);
     color: var(--ink);
-    font-size: 1.125rem;
-    font-weight: 700;
+    font-size: var(--m);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition: transform 0.12s;
@@ -196,26 +205,11 @@
   }
   button[aria-label] { padding: 0; }
   svg { width: 22px; height: 22px; }
-  .cook-start { min-height: 60px; padding: 0 1.5rem; font-size: 1.3125rem; font-weight: 800; svg { fill: currentColor; color: var(--action); } }
+  .cook-start { min-height: 60px; padding: 0 1.5rem; font-size: var(--l); font-weight: 700; svg { fill: currentColor; color: var(--action); } }
 }
 
-// ── Bottom: what comes next, other timers, the big button ──
+// ── Bottom: other timers, the big button ──
 .cook-foot { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.25rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); }
-
-.cook-after {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-
-  span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  svg { flex: none; width: 22px; height: 22px; }
-}
 
 .cook-nav { display: flex; gap: 0.75rem; }
 .cook-back, .cook-next {
@@ -236,12 +230,12 @@
   flex: 1;
   background: var(--action);
   color: var(--on-action);
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: var(--xl);
+  font-weight: 700;
   text-decoration: none;
 
   &.looking { background: var(--raise); color: var(--ink); }
-  &:lang(bn) { font-size: 1.3125rem; }
+  &:lang(bn) { font-size: var(--l); }
 }
 
 // ── The dish is ready ──
@@ -256,7 +250,7 @@
   .picture { height: 100%; border-radius: 0; }
   .cook-text, .cook-nav, .install-offer { margin-inline: 1.25rem; }
   .cook-nav { margin-top: auto; }
-  .cook-step { font-size: clamp(2.125rem, 10vw, 3rem); font-weight: 800; line-height: 1.08; &:lang(bn) { line-height: 1.28; } }
+  .cook-step { font-size: var(--title); font-weight: 700; line-height: 1.08; &:lang(bn) { font-size: var(--title); line-height: 1.28; } }
 }
 .cook-finished + .cook-foot { padding-bottom: 0; &:not(:has(li, .timer-tip)) { display: none; } }
 
@@ -325,16 +319,16 @@
   gap: 0.5rem;
   padding-left: 0.625rem;
   text-align: left;
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: var(--m);
+  font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
 
   svg { width: 20px; height: 20px; flex: none; transition: transform 0.2s; }
   &[aria-expanded='true'] svg { transform: rotate(180deg); }
   > span { flex: 1; min-width: 0; padding-block: 0.375rem; }
-  small { display: block; font-size: 0.9375rem; font-weight: 500; }
-  strong { font-size: 1.5rem; font-weight: 800; color: var(--action); font-variant-numeric: tabular-nums; }
+  small { display: block; font-size: var(--s); font-weight: 400; }
+  strong { font-size: var(--xl); font-weight: 700; color: var(--action); font-variant-numeric: tabular-nums; }
 }
 
 .row-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0.625rem 0.625rem; }
@@ -349,8 +343,8 @@
   gap: 0.375rem;
   border-radius: 16px;
   background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: 1.0625rem;
-  font-weight: 700;
+  font-size: var(--m);
+  font-weight: 600;
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
@@ -366,12 +360,12 @@
   padding: 0.75rem 0.25rem 0.125rem;
   background: #fff;
   color: #0c3524;
-  font-size: 1.0625rem;
+  font-size: var(--m);
   font-weight: 600;
 
   p { padding: 0 0.75rem; }
-  .ring-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1.75rem; font-weight: 800; line-height: 1.2; svg { width: 28px; height: 28px; animation: shake 1.8s ease-in-out infinite; } }
-  .ring-name { font-size: 1.1875rem; font-weight: 700; }
+  .ring-title { display: flex; align-items: center; gap: 0.5rem; font-size: var(--xl); font-weight: 700; line-height: 1.2; svg { width: 28px; height: 28px; animation: shake 1.8s ease-in-out infinite; } }
+  .ring-name { font-size: var(--m); font-weight: 600; }
   a.ring-name { min-height: 48px; padding: 0 0.75rem; display: flex; align-items: center; gap: 0.25rem; color: inherit; text-underline-offset: 4px; svg { width: 22px; height: 22px; } }
   .row-btns { margin-top: 0.375rem; }
   .row-btn { min-height: 56px; }
@@ -394,7 +388,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1rem;
+  font-size: var(--s);
   line-height: 1.35;
 
   p { flex: 1 1 100%; }
@@ -402,10 +396,11 @@
 }
 .notice { flex: none; padding: 0.5rem 1rem 0; }
 
-// Less room: this step's words come before the peek at the next one.
-@media (max-height: 760px) { .cook-foot:has(li, .timer-tip) .cook-after { display: none; } }
 @media (max-height: 760px) and (orientation: portrait) {
-  .cook:has(.timed, .long, .cook-skip) .cook-after { display: none; }
+  .cook-text { gap: 0.5rem; }
+  .cook-add:has(li:nth-child(3)) { grid-template-columns: 1fr 1fr; font-size: var(--m); }
+  .cook-add:has(li:nth-child(4)) { font-size: var(--s); line-height: 1.25; gap: 0.1875rem 0.75rem; }
+  .cook-buttons .cook-start { min-height: 52px; }
   .cook-foot { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
   .cook-back, .cook-next { height: 60px; border-radius: 20px; }
   .cook-back { flex-basis: 60px; }
@@ -418,7 +413,7 @@
 
     .cook-time { font-size: 2.75rem; letter-spacing: -0.02em; }
     .cook-buttons { flex-wrap: nowrap; gap: 0.375rem; }
-    .cook-buttons button { min-width: 48px; padding: 0 0.625rem; font-size: 1rem; }
+    .cook-buttons button { min-width: 48px; padding: 0 0.625rem; font-size: var(--s); }
     .cook-buttons button:first-child { width: 48px; gap: 0; font-size: 0; }
   }
   // An alarm and the words both matter more than the video.
@@ -439,9 +434,8 @@
     > .cook-foot { grid-row: 5; }
     > .cook-finished { grid-area: 1 / 1 / -1 / -1; overflow-y: auto; }
   }
-  .cook-step, .cook-step.long, .timed .cook-step { font-size: 1.375rem; }
+  .cook-step, .cook-step.long, .timed .cook-step { font-size: var(--l); }
   .cook-time, .cook-time.long { font-size: 3.5rem; }
-  .cook-after { display: none; }
   .cook-foot { padding-bottom: 0.5rem; }
   .cook-back, .cook-next { height: 56px; }
   .cook-back { flex-basis: 56px; }
@@ -460,7 +454,7 @@
   padding: 0.875rem 1rem;
   border-radius: 20px;
   background: var(--raise);
-  font-size: 1.0625rem;
+  font-size: var(--m);
   line-height: 1.4;
 
   p { flex: 1 1 100%; }

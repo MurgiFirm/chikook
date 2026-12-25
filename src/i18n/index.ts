@@ -32,7 +32,7 @@ export function translator(lang: Lang) {
     duration: (seconds: number, max?: number) =>
       max ? formatRange(seconds, max, lang) : formatDuration(seconds, lang),
     recipeName: (r: Recipe) => pick(r.name, r.nameBn),
-    amount: (i: Ingredient) => (i.amount ? pick(i.amount, i.amountBn) : ''),
+    amount: (i: Pick<Ingredient, 'amount' | 'amountBn'>) => (i.amount ? pick(i.amount, i.amountBn) : ''),
     /** "Medium heat". A heat we have no word for is shown as written. */
     heat: (heat: string) => {
       const known = heat.toLowerCase();

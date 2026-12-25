@@ -32,19 +32,19 @@ const Choice = <T extends string>(props: {
   </fieldset>
 );
 
-const Switch: React.FC<{ name: Key; help: Key; on: boolean; set: (on: boolean) => void }> = ({ name, help, on, set }) => {
+const Switch: React.FC<{ name: Key; help?: Key; on: boolean; set: (on: boolean) => void }> = ({ name, help, on, set }) => {
   const { t } = useT();
   return (
     <label className="switch">
       <span>
         <strong>{t(name)}</strong>
-        <small id={`${name}-help`}>{t(help)}</small>
+        {help && <small id={`${name}-help`}>{t(help)}</small>}
       </span>
       <input
         type="checkbox"
         role="switch"
         aria-label={t(name)}
-        aria-describedby={`${name}-help`}
+        aria-describedby={help && `${name}-help`}
         checked={on}
         onChange={() => set(!on)}
       />
@@ -70,17 +70,18 @@ const Settings: React.FC = () => {
 
       <section>
         <h3>{t('whileCooking')}</h3>
-        <Switch name="alarmSound" help="alarmSoundHelp" on={s.alarmSound} set={s.setAlarmSound} />
-        <Switch name="tapSounds" help="tapSoundsHelp" on={s.tapSound} set={s.setTapSound} />
+        <Switch name="alarmSound" on={s.alarmSound} set={s.setAlarmSound} />
+        <Switch name="tapSounds" on={s.tapSound} set={s.setTapSound} />
         <Switch name="stepVideos" help="stepVideosHelp" on={s.showClips} set={s.setShowClips} />
-        <Switch name="keepAwake" help="keepAwakeHelp" on={s.keepAwake} set={s.setKeepAwake} />
+        <Switch name="keepAwake" on={s.keepAwake} set={s.setKeepAwake} />
       </section>
 
       {isSupported && (
         <section>
           <h3>{t('alerts')}</h3>
-          <p>{t(permission === 'granted' ? 'alertsOn' : permission === 'denied' ? 'alertsBlocked' : 'alertsAsk')}</p>
-          {permission === 'default' && (
+          {permission !== 'default' ? (
+            <p>{t(permission === 'granted' ? 'alertsOn' : 'alertsBlocked')}</p>
+          ) : (
             <button type="button" className="btn small" onClick={requestPermission}>
               <Bell /> {t('allowAlerts')}
             </button>
@@ -94,7 +95,6 @@ const Settings: React.FC = () => {
       </section>
 
       <section>
-        <h3>{t('clearProgress')}</h3>
         <p>{t('clearProgressHelp')}</p>
         <button type="button" className="btn small" onClick={clear}>
           <RotateCcw /> {t(sure ? 'tapAgain' : 'clearProgress')}

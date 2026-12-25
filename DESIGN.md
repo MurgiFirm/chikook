@@ -16,15 +16,22 @@ A ringing timer is the only white card in the app. There is no light theme.
 
 ## Type
 
-Anek Bangla for both scripts. Step 27-36px, clock up to 128px, main button 24px, nothing under 15px.
-Bangla gets more line height, no tightening, slightly smaller sizes.
+Anek Bangla for both scripts. Five sizes (`--s` 16, `--m` 18, `--l` 22, `--xl` 26, `--title` 32-44px), plus the step (26-34px) and the clock (up to 128px).
+Three weights: 400 to read, 600 to tap or find, 700 for titles, main buttons and the clock.
+Bangla gets more line height, no tightening, slightly smaller step sizes.
+
+## Words
+
+- A step is one short line (under 110 letters). More than one amount goes in a list under it (`add`), small print in `note`.
+- The heat and "Until golden" get an icon and a line each. A check that the chicken is cooked is never cut.
+- Help text only where the name of a thing doesn't say enough. No instructions for what is plain to see.
 
 ## Screens
 
-- **Cooking:** this step's video edge to edge, progress marks, the words, one big button. "Step 7 of 13" opens all steps; Quit is a word, not only an X. While a timer counts, the clock leads.
-  On short phones the peek at the next step goes first; while an alarm rings, the video goes too.
+- **Cooking:** this step's video edge to edge, progress marks, the words, what to add, one big button. "7/13" opens all steps; Quit is a word, not only an X. While a timer counts, the clock leads.
+  On short phones the video goes while an alarm rings.
 - **Home:** the dish on the stove (or the first one) big, the others as square pictures, buttons in the bottom bar.
-- **Recipe:** picture, name, then Ingredients or Steps as tabs. Full recipe or Bachelor: must-haves only, and each step says what to leave out. The main button stays at the bottom.
+- **Recipe:** picture, name, then Ingredients or Steps as tabs. Full recipe or Bachelor: must-haves only, and each step lists only those. The main button stays at the bottom.
 - **Panels** slide up from the bottom.
 
 ## Rules

@@ -17,7 +17,7 @@ const nextStep = (recipe: Recipe, done: number[] = []) => {
 };
 
 const Home: React.FC = () => {
-  const { t, pick, recipeName } = useT();
+  const { t, recipeName } = useT();
   const { recipes, hidden, restoreBuiltins } = useRecipeStore();
   const progress = useCookingStore((s) => s.progress);
 
@@ -38,7 +38,6 @@ const Home: React.FC = () => {
             <Link href={recipeUrl(first.recipe.id)} className="hero-dish">
               <Picture recipe={first.recipe} large />
               <h2>{recipeName(first.recipe)}</h2>
-              {cooking === null && <span className="about">{pick(first.recipe.description, first.recipe.descriptionBn)}</span>}
             </Link>
             {cooking !== null ? (
               <>
@@ -67,11 +66,7 @@ const Home: React.FC = () => {
                   <Link href={recipeUrl(recipe.id)} className="dish">
                     <Picture recipe={recipe} />
                     <h3>{recipeName(recipe)}</h3>
-                    {at === null ? (
-                      <span>{t('steps', { n: recipe.steps.length })}</span>
-                    ) : (
-                      <span className="now">{t('stepOf', { n: at + 1, total: recipe.steps.length })}</span>
-                    )}
+                    {at !== null && <span className="now">{t('stepOf', { n: at + 1, total: recipe.steps.length })}</span>}
                   </Link>
                 </li>
               ))}

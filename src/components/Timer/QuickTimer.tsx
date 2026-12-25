@@ -11,7 +11,7 @@ const newId = () => Date.now();
 
 /** A timer that doesn't belong to any recipe, e.g. for the rice. */
 const QuickTimer: React.FC = () => {
-  const { t, digits } = useT();
+  const { t, digits, duration } = useT();
   const start = useTimerStore((s) => s.start);
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState('');
@@ -30,12 +30,11 @@ const QuickTimer: React.FC = () => {
         {t('timerName')}
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('timerExample')} maxLength={40} />
       </label>
-      <div className="presets">
+      <div className="presets" role="group" aria-labelledby="minutes">
+        <h3 id="minutes">{t('minutes')}</h3>
         {PRESETS.map((m) => (
-          <button key={m} type="button" className="btn" onClick={() => begin(m)}>
-            <span>
-              {digits(m)} <small>{t('min')}</small>
-            </span>
+          <button key={m} type="button" className="btn" onClick={() => begin(m)} aria-label={duration(m * 60)}>
+            {digits(m)}
           </button>
         ))}
       </div>

@@ -27,7 +27,7 @@ const Method: React.FC<{ recipe: Recipe; go?: (index: number) => void }> = ({ re
           <ol start={part.from + 1}>
             {part.steps.map((s, k) => {
               const i = part.from + k;
-              const { whole, names } = leftOut(s);
+              const { whole, names, items } = leftOut(s);
               return (
                 <li key={s.id}>
                   <Link
@@ -39,17 +39,13 @@ const Method: React.FC<{ recipe: Recipe; go?: (index: number) => void }> = ({ re
                     <span className="step-number">{s.completed ? <Check aria-label={t('stepDone')} /> : digits(i + 1)}</span>
                     <span className="step-text">
                       <span>{pick(s.description, s.descriptionBn)}</span>
-                      {names && <strong className="step-skip">{whole ? t('skipStep') : t('leaveOut', { names })}</strong>}
+                      {items.length > 0 && <span className="step-more">{items.map((i) => pick(i.name, i.nameBn)).join(', ')}</span>}
+                      {(names || whole) && <strong className="step-skip">{whole ? t('skipStep') : t('leaveOut', { names })}</strong>}
                       {(s.timerDuration || s.heat) && (
                         <span className="step-more">
                           {[s.timerDuration && duration(s.timerDuration, s.timerMax), s.heat && heat(s.heat)]
                             .filter(Boolean)
                             .join(' · ')}
-                        </span>
-                      )}
-                      {s.doneWhen && (
-                        <span className="step-more">
-                          {t('doneWhen')}: {pick(s.doneWhen, s.doneWhenBn)}
                         </span>
                       )}
                     </span>

@@ -14,8 +14,19 @@ import Progress from './Progress';
 
 const LINK_WORDS: Record<string, Key> = { 'Watch full video': 'watchFull', 'Written recipe': 'writtenRecipe' };
 
+/** "chicken, curry cut": what to buy first, the details after it and quieter. */
+const Name: React.FC<{ text: string }> = ({ text }) => {
+  const at = text.search(/[,(]/);
+  if (at < 0) return <span className="got">{text}</span>;
+  return (
+    <>
+      <span className="got">{text.slice(0, at).trim()}</span>, <small>{text.slice(at + 1).replace(/[()]/g, '').trim()}</small>
+    </>
+  );
+};
+
 const Ingredients: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
-  const { t, pick, amount } = useT();
+  const { t, pick, amount, digits } = useT();
   const got = useCookingStore((s) => s.got[recipe.id]) ?? [];
   const toggle = useCookingStore((s) => s.toggleGot);
   const bachelor = useCookingStore((s) => s.bachelor.includes(recipe.id));
@@ -31,7 +42,7 @@ const Ingredients: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
         <li key={i.name}>
           <label>
             <input type="checkbox" checked={got.includes(i.name)} onChange={() => toggle(recipe.id, i.name)} />
-            <span><span className="got">{pick(i.name, i.nameBn)}</span></span>
+            <span><Name text={pick(i.name, i.nameBn)} /></span>
             <strong>{amount(i)}</strong>
           </label>
         </li>
@@ -54,13 +65,17 @@ const Ingredients: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
           {bachelor && <p className="version-help">{t('bachelorHelp', { n: must.length, total: all.length })}</p>}
         </>
       )}
-      <p className="got-count" aria-live="polite">{t(ready ? 'gotOf' : 'tickHelp', { n: ready, total: shown.length })}</p>
-      {nice.length > 0 && <h2>{t('mustHave')}</h2>}
+      <div className="list-head">
+        <h2>{t(nice.length > 0 ? 'mustHave' : 'ingredients')}</h2>
+        <p aria-live="polite" aria-label={t('gotOf', { n: ready, total: shown.length })}>{digits(`${ready}/${shown.length}`)}</p>
+      </div>
       {list(must)}
       {nice.length > 0 && !bachelor && (
         <>
-          <h2>{t('niceToHave')}</h2>
-          <p className="version-help">{t('niceHelp')}</p>
+          <div className="list-head">
+            <h2>{t('niceToHave')}</h2>
+            <p>{t('niceHelp')}</p>
+          </div>
           {list(nice)}
         </>
       )}
@@ -179,9 +194,7 @@ const RecipePage: React.FC<{ id: string }> = ({ id }) => {
         <h1>{recipeName(recipe)}</h1>
         <p className="about">{pick(recipe.description, recipe.descriptionBn)}</p>
         {facts.length > 0 && (
-          <ul className="facts">
-            {facts.map((fact) => <li key={String(fact)}>{fact}</li>)}
-          </ul>
+          <p className="facts">{facts.join(' · ')}</p>
         )}
 
         <Tabs recipe={recipe} first={done > 0 ? 'method' : 'ingredients'} />

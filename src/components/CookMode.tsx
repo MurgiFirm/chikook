@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Flame, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, Flame, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2, X } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
 import { useLeftOut } from '../hooks/useLeftOut';
 import { useNow } from '../hooks/useNow';
@@ -91,7 +91,7 @@ function useSwipe(turn: (by: 1 | -1) => void) {
 
 /** One step at a time: its part of the video, its words, its timer and one big button. */
 const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ recipe, notice }) => {
-  const { t, pick, clock, heat } = useT();
+  const { t, pick, clock, heat, digits, amount } = useT();
   const steps = useSteps(recipe.id);
   const { panel } = useRoute();
   const { toggleStep, startFrom } = useCookingStore();
@@ -153,8 +153,9 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
   });
 
   const words = (s: { description: string; descriptionBn?: string }) => pick(s.description, s.descriptionBn);
-  const { whole, names } = useLeftOut(recipe)(step ?? steps[0]);
-  const after = !looking && steps[index + 1];
+  const { whole, names, items } = useLeftOut(recipe)(step ?? steps[0]);
+
+  const fire = step?.heat && !whole && <p className="cook-fact"><Flame aria-hidden="true" /> {heat(step.heat)}</p>;
 
   return (
     <main className={`cook go-${way}`}>
@@ -167,7 +168,8 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
           <header className="cook-top">
             <h1>
               <button type="button" className="cook-pill" onClick={() => openPanel('steps')} aria-haspopup="dialog">
-                {t('stepOf', { n: index + 1, total: steps.length })} <ChevronDown aria-hidden="true" />
+                <span className="sr-only">{t('stepOf', { n: index + 1, total: steps.length })}</span>
+                <span aria-hidden="true">{digits(index + 1)}<small>/{digits(steps.length)}</small></span> <ChevronDown aria-hidden="true" />
               </button>
             </h1>
             <button type="button" className="icon-btn" onClick={() => openPanel('timer')} aria-label={t('quickTimer')}>
@@ -186,23 +188,32 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
           <div className={timer ? 'cook-text timed' : 'cook-text'} key={step.id}>
             {looking === 'ahead' && <p className="cook-note">{t('lookingAhead')}</p>}
             {timer && <Clock timer={timer} />}
-            {names && <p className="cook-skip">{whole ? t('skipStep') : t('leaveOut', { names })}</p>}
-            <p className={`cook-step ${whole ? 'skipped' : ''} ${words(step).length > 180 ? 'long longer' : words(step).length > 110 || names ? 'long' : ''}`}>
+            {(names || whole) && <p className="cook-skip">{whole ? t('skipStep') : t('leaveOut', { names })}</p>}
+            <p className={`cook-step ${whole ? 'skipped' : ''} ${words(step).length > 80 || items.length > 6 ? 'long' : ''}`}>
               {amounts(words(step)).map((p, i) => (p.amount ? <strong key={i}>{p.text}</strong> : p.text))}
             </p>
+            {items.length > 0 && (
+              <ul className="cook-add">
+                {items.map((i) => (
+                  <li key={i.name}>
+                    {i.amount && <strong>{amount(i)}</strong>} {pick(i.name, i.nameBn)}
+                  </li>
+                ))}
+              </ul>
+            )}
             {!timer && step.timerDuration && !looking && (
               <div className="cook-buttons">
                 <button type="button" className="cook-start" onClick={() => startStepTimer(recipe, step)}>
                   <Play aria-hidden="true" /> {t('startTimer', { time: clock(step.timerDuration) })}
                 </button>
+                {fire}
               </div>
             )}
-            {step.heat && !whole && <p className="cook-heat"><Flame aria-hidden="true" /> {heat(step.heat)}</p>}
+            {(timer || !step.timerDuration || looking) && fire}
             {step.doneWhen && !whole && (
-              <p className="cook-when">
-                {t('doneWhen')}: <b>{pick(step.doneWhen, step.doneWhenBn)}</b>
-              </p>
+              <p className="cook-fact"><Eye aria-hidden="true" /> {t('doneWhen', { sign: pick(step.doneWhen, step.doneWhenBn) })}</p>
             )}
+            {step.note && !whole && <p className="cook-small">{pick(step.note, step.noteBn)}</p>}
             {looking === 'ahead' && (
               <div className="cook-buttons">
                 <button type="button" onClick={startHere}><Play /> {t('startHere')}</button>
@@ -222,11 +233,6 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
       )}
 
       <div className="cook-foot">
-        {after && (
-          <button type="button" className="cook-after" onClick={() => goTo(index + 1)}>
-            <span>{t('nextUp')}: {words(after)}</span> <ChevronRight aria-hidden="true" />
-          </button>
-        )}
         <TimerRows except={step && timerId(recipe.id, step.id)} />
         {step && (
           <nav className="cook-nav" aria-label={t('method')}>
