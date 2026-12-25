@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { AlarmClock, Check, Pause, Play, Plus, RotateCcw, Square } from 'lucide-react';
 import { useNow } from '../../hooks/useNow';
 import { canTick, useCookingStore, useSteps } from '../../store/cookingStore';
-import { bySoonest, secondsLeft, timerName, useTimerStore, type Timer } from '../../store/timerStore';
+import { bySoonest, finishedAgo, secondsLeft, timerName, useTimerStore, type Timer } from '../../store/timerStore';
 import { formatClock } from '../../utils/time';
 import { formatRange } from '../../utils/duration';
 import TimerTip from './TimerTip';
@@ -22,6 +22,7 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
 
   if (timer.status === 'ringing') {
     const step = steps.find((s) => s.id === timer.stepId);
+    const ago = finishedAgo(timer, now);
     const canDone = !!step && !step.completed && canTick(steps, timer.stepId);
 
     return (
@@ -37,6 +38,7 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
           Time's up!
         </div>
         {what}
+        {ago && <p className="timer-ago">{ago}</p>}
         {step?.timerMax && step.timerDuration && (
           <p>Check it. This step takes {formatRange(step.timerDuration, step.timerMax)}.</p>
         )}
@@ -94,7 +96,7 @@ const TimerRow: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
 /** Every timer, fixed to the bottom of every screen. */
 const TimerBar: React.FC = () => {
   const timers = useTimerStore((s) => s.timers);
-  const now = useNow(timers.some((t) => t.status === 'running'));
+  const now = useNow(timers.some((t) => t.status !== 'paused'));
   const [height, setHeight] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
