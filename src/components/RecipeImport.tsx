@@ -7,7 +7,6 @@ import { navigate, recipeUrl } from '../router';
 import { useCookingStore } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
 import Sheet from './Sheet';
-import Strip from './Strip';
 
 const RecipeImport: React.FC = () => {
   const { t, recipeName, duration } = useT();
@@ -67,7 +66,6 @@ const RecipeImport: React.FC = () => {
         {recipe && (
           <div className="import-found">
             <strong>{recipeName(recipe)}</strong>
-            <Strip steps={recipe.steps} />
             <span>
               {t('steps', { n: recipe.steps.length })}
               {timed > 0 && ` · ${t('timed', { time: duration(timed) })}`}

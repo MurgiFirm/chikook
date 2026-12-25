@@ -5,9 +5,9 @@
   max-height: calc(100dvh - 2.5rem);
   margin: auto auto 0;
   border: 0;
-  border-radius: 24px 24px 0 0;
+  border-radius: 32px 32px 0 0;
   overflow: hidden;
-  background: var(--paper);
+  background: #123f2c;
   color: var(--ink);
 
   &[open] { animation: sheet-up 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -28,7 +28,7 @@
 @keyframes fade { from { opacity: 0; } }
 
 .sheet-inside { max-height: calc(100dvh - 2.5rem); display: flex; flex-direction: column; }
-.sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.625rem 0.25rem 1.125rem; h2 { font-size: 1.625rem; font-weight: 800; font-stretch: 88%; line-height: 1.2; } }
+.sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.625rem 0.25rem 1.125rem; h2 { font-size: 1.625rem; font-weight: 800; line-height: 1.2; } }
 .sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -55,13 +55,13 @@
     display: grid;
     place-items: center;
     position: relative;
-    border: 2px solid var(--line);
-    border-radius: var(--round);
+    border-radius: 20px;
+    background: var(--raise);
     font-size: 1.125rem;
     font-weight: 700;
     cursor: pointer;
   }
-  label:has(:checked) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  label:has(:checked) { background: var(--action); color: var(--on-action); }
   label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
   input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 }
@@ -93,8 +93,8 @@
     transition: background-color 0.2s, border-color 0.2s;
 
     &::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s; }
-    &:checked { background: var(--finish); border-color: var(--finish); }
-    &:checked::before { transform: translateX(22px); background: var(--paper); }
+    &:checked { background: var(--action); border-color: var(--action); }
+    &:checked::before { transform: translateX(22px); background: var(--on-action); }
   }
 }
 
@@ -108,27 +108,26 @@
     min-height: 56px;
     padding: 0.75rem 1rem;
     border: 2px solid var(--line);
-    border-radius: var(--round);
-    background: var(--soft);
+    border-radius: 20px;
+    background: var(--deep);
     font-size: 1.125rem;
     font-weight: 500;
   }
   textarea { resize: vertical; font: 400 0.9375rem/1.45 ui-monospace, Consolas, monospace; }
-  [aria-invalid='true'] { border-color: var(--action); }
+  [aria-invalid='true'] { border-color: var(--error); }
   ::placeholder { color: var(--muted); opacity: 1; }
 }
 
 .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.625rem; .btn { min-height: 72px; padding: 0; font-size: 1.625rem; font-weight: 800; line-height: 1; } small { display: block; font-size: 0.9375rem; font-weight: 600; } }
 .custom-time { display: flex; align-items: flex-end; gap: 0.625rem; .field { flex: 1; } }
-.btn:disabled { opacity: 0.45; cursor: default; }
 
-.import-error { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 600; svg { flex: none; width: 22px; height: 22px; color: var(--masala); } }
+.import-error { display: flex; gap: 0.5rem; align-items: flex-start; font-weight: 600; svg { flex: none; width: 22px; height: 22px; color: var(--error); } }
 .import-found { display: grid; gap: 0.5rem; strong { font-size: 1.25rem; font-weight: 800; } span { color: var(--muted); } }
 
 .sheet details {
   min-width: 0;
   summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  pre { margin-top: 0.75rem; padding: 1rem; overflow: auto; border-radius: var(--round); background: var(--soft); font: 400 0.875rem/1.5 ui-monospace, Consolas, monospace; }
+  pre { margin-top: 0.75rem; padding: 1rem; overflow: auto; border-radius: var(--round); background: var(--deep); font: 400 0.875rem/1.5 ui-monospace, Consolas, monospace; }
 }
 
 .snack {
@@ -164,7 +163,7 @@
   padding: 1.5rem;
   text-align: center;
 
-  h1 { font-size: 2rem; font-weight: 800; font-stretch: 88%; }
+  h1 { font-size: 2rem; font-weight: 800; }
   p { font-size: 1.125rem; }
 }
 

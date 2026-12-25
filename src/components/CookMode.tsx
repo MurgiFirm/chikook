@@ -164,7 +164,7 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
       {notice}
 
       {step ? (
-        <div className="cook-body" {...swipe}>
+        <div className="cook-body" tabIndex={0} role="group" aria-label={t('stepOf', { n: index + 1, total: steps.length })} {...swipe}>
           <div className={timer ? 'cook-text timed' : 'cook-text'} key={step.id}>
             {looking === 'ahead' && <p className="cook-note">{t('lookingAhead')}</p>}
             {timer && <Clock timer={timer} />}
