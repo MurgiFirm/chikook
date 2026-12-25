@@ -1,120 +1,170 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, List, Play, Settings as SettingsIcon } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2 } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
-import { forgetStepAsked, stepAsked } from '../router';
-import { canTick, startStepTimer, useCookingStore, useSteps } from '../store/cookingStore';
+import { useNow } from '../hooks/useNow';
+import { useT } from '../i18n';
+import { forgetStepAsked, goUp, openPanel, recipeUrl, stepAsked } from '../router';
+import { startStepTimer, useCookingStore, useSteps, type CookingStep } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { timerId, useTimerStore } from '../store/timerStore';
-import { formatClock } from '../utils/time';
+import { secondsLeft, timerId, useTimerStore } from '../store/timerStore';
+import { finishedAgo, timerWords } from '../timerWords';
 import Finish from './Finish';
+import LangSwitch from './LangSwitch';
 import StepClip from './StepClip';
+import Strip from './Strip';
+import TimerRows from './Timer/TimerRows';
 
-interface CookModeProps {
-  recipe: Recipe;
-  onExit: () => void;
-  onAllSteps: () => void;
-  onSettings: () => void;
-  notice?: React.ReactNode;
-  quickTimer: React.ReactNode;
-}
+/** The step's own timer, big enough to read from across the kitchen. */
+const Clock: React.FC<{ recipe: Recipe; step: CookingStep; waiting: boolean }> = ({ recipe, step, waiting }) => {
+  const words = useT();
+  const { t, clock, heat } = words;
+  const timer = useTimerStore((s) => s.timers.find((x) => x.id === timerId(recipe.id, step.id)));
+  const { pause, resume, restart, addTime } = useTimerStore();
+  const now = useNow(!!timer && timer.status !== 'paused');
+  const heatWords = step.heat && <span>{heat(step.heat)}</span>;
 
-/** One step filling the screen, to be read from across the counter. */
-const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSettings, notice, quickTimer }) => {
+  if (!timer) {
+    return (
+      <>
+        {step.timerDuration && waiting && (
+          <button type="button" className="cook-start" onClick={() => startStepTimer(recipe, step)}>
+            <Play aria-hidden="true" /> {t('startTimer', { time: clock(step.timerDuration) })}
+          </button>
+        )}
+        {heatWords && <p className="cook-sub">{heatWords}</p>}
+      </>
+    );
+  }
+
+  const ringing = timer.status === 'ringing';
+  const paused = timer.status === 'paused';
+  const { range } = timerWords(timer, words);
+  const left = clock(secondsLeft(timer, now));
+  return (
+    <div className={ringing ? 'cook-clock ringing' : 'cook-clock'}>
+      {ringing ? (
+        <>
+          <p className="cook-time up">{t('timesUp')}</p>
+          <p className="cook-ago">
+            {finishedAgo(timer, now, words)}
+            {range && ` · ${t('checkIt', { time: range })}`}
+          </p>
+        </>
+      ) : (
+        <p className={left.length > 5 ? 'cook-time long' : 'cook-time'} role="timer">{left}</p>
+      )}
+      <div className="cook-sub">
+        {!ringing && heatWords}
+        {ringing ? null : paused ? (
+          <button type="button" onClick={() => resume(timer.id)}><Play /> {t('resume')}</button>
+        ) : (
+          <button type="button" onClick={() => pause(timer.id)}><Pause /> {t('pause')}</button>
+        )}
+        <button type="button" onClick={() => addTime(timer.id, 120)}><Plus /> {t('plus2')}</button>
+        <button type="button" className="icon-btn" onClick={() => restart(timer.id)} aria-label={t('restart')}><RotateCcw /></button>
+      </div>
+    </div>
+  );
+};
+
+/** One step filling the screen, in the colour of what the pot is doing. */
+const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ recipe, notice }) => {
+  const { t, pick } = useT();
   const steps = useSteps(recipe.id);
   const toggleStep = useCookingStore((s) => s.toggleStep);
   const showClips = useSettingsStore((s) => s.showClips);
-  const timers = useTimerStore((s) => s.timers);
 
-  // Follows the first unticked step, unless Back has been used to look at an earlier one.
+  // Follows the first unticked step, unless another one is being looked at.
   const [pinned, setPinned] = useState<number | null>(stepAsked);
   useEffect(forgetStepAsked, []);
   const firstOpen = steps.findIndex((s) => !s.completed);
   const next = firstOpen < 0 ? steps.length : firstOpen;
-  const index = pinned ?? next;
-  const step = steps[index];
-  const timer = step && timers.find((t) => t.id === timerId(recipe.id, step.id));
+  const index = pinned !== null && pinned < steps.length ? pinned : next;
+  const step = steps.at(index);
+  const looking = index === next ? null : index < next ? 'behind' : 'ahead';
 
-  const goTo = (i: number) => setPinned(i >= next ? null : i);
+  const goTo = (i: number) => setPinned(i === next ? null : i);
+  const exit = () => goUp(recipeUrl(recipe.id));
 
   const forward = () => {
     if (!step) return;
-    if (!step.completed && canTick(steps, step.id)) {
+    if (looking === 'ahead') setPinned(null);
+    else if (looking === 'behind') goTo(index + 1);
+    else {
       setPinned(null);
       toggleStep(recipe.id, step.id);
-    } else {
-      goTo(index + 1);
     }
   };
 
+  const stage = step ? (step.stage ?? 'other') : 'finish';
+  const text = step ? pick(step.description, step.descriptionBn) : '';
+
   return (
-    <main className="cook-mode">
+    <main className={`cook ${stage}`}>
       <header className="cook-top">
-        <button type="button" className="cook-icon-btn" onClick={onExit} aria-label="Back to recipes">
+        <button type="button" className="icon-btn" onClick={exit} aria-label={t('method')}>
           <ArrowLeft />
         </button>
-        <h1 className="cook-count" aria-label={step ? `Step ${index + 1} of ${steps.length}` : 'Done'}>
-          {step ? `${index + 1} / ${steps.length}` : 'Done'}
+        <h1>
+          {step ? t('stepOf', { n: index + 1, total: steps.length }) : t('stepDone')}
+          {step?.stage && ` · ${t(step.stage)}`}
         </h1>
-        {quickTimer}
-        <button type="button" className="timer-btn" onClick={onAllSteps}>
-          <List /> All steps
+        <button type="button" className="icon-btn" onClick={() => openPanel('timer')} aria-label={t('quickTimer')}>
+          <TimerIcon />
         </button>
-        <button type="button" className="cook-icon-btn" onClick={onSettings} aria-label="Settings">
-          <SettingsIcon />
-        </button>
+        <LangSwitch />
       </header>
-      <progress className="cook-progress" max={steps.length} value={next} aria-label="Steps done" />
+      <div className="cook-strip">
+        <Strip steps={steps} done={steps.filter((s) => s.completed).map((s) => s.id)} current={index} />
+      </div>
       {notice}
 
-      {!step ? (
-        <div className="cook-body">
-          <Finish recipe={recipe} onExit={onExit} />
-        </div>
-      ) : (
-        <div className="cook-body">
+      {step ? (
+        <div className="cook-body" key={step.id}>
+          {showClips && recipe.video && step.clip && (
+            <StepClip video={recipe.video} clip={step.clip} creditName={recipe.credit?.name} />
+          )}
           <div className="cook-text">
-            <p className="cook-step">{step.description}</p>
-            {step.descriptionBn && <p className="cook-step" lang="bn">{step.descriptionBn}</p>}
+            {looking === 'ahead' && <p className="cook-note">{t('lookingAhead')}</p>}
+            <p className={text.length > 85 ? 'cook-step long' : 'cook-step'}>{text}</p>
+            <Clock recipe={recipe} step={step} waiting={!looking} />
             {step.doneWhen && (
-              <p className="cook-done-when"><strong>Done when:</strong> {step.doneWhen}</p>
+              <p className="cook-when">
+                {t('doneWhen')}: {pick(step.doneWhen, step.doneWhenBn)}
+              </p>
             )}
-            {step.heat && <p className="cook-heat">🔥 {step.heat} heat</p>}
-            {step.timerDuration && !step.completed && !timer && canTick(steps, step.id) && (
-              <button type="button" className="timer-btn solid cook-start" onClick={() => startStepTimer(recipe, step)}>
-                <Play /> Start {formatClock(step.timerDuration)}
-              </button>
-            )}
-            {index === 0 && !!recipe.ingredients?.length && !step.completed && (
-              <button type="button" className="timer-btn cook-start" onClick={onAllSteps}>
-                <List /> Check the ingredients
-              </button>
+            {looking === 'behind' && (
+              <p className="cook-sub">
+                <button type="button" onClick={() => { setPinned(null); toggleStep(recipe.id, step.id); }}>
+                  <Undo2 /> {t('notDoneYet')}
+                </button>
+              </p>
             )}
           </div>
-          {showClips && recipe.video && step.clip && (
-            <StepClip
-              key={step.id}
-              video={recipe.video}
-              clip={step.clip}
-              creditName={recipe.credit?.name}
-            />
-          )}
         </div>
+      ) : (
+        <Finish recipe={recipe} />
       )}
 
-      {step && (
-        <nav className="cook-nav" aria-label="Steps">
-          <button type="button" className="timer-btn" onClick={() => goTo(index - 1)} disabled={index === 0}>
-            <ArrowLeft /> Back
-          </button>
-          <button type="button" className="timer-btn solid cook-next" onClick={forward}>
-            {step.completed ? (
-              <>Next <ArrowRight /></>
-            ) : (
-              <><Check /> {index === steps.length - 1 ? 'Finish' : 'Done, next'}</>
-            )}
-          </button>
-        </nav>
-      )}
+      <div className="cook-foot">
+        <TimerRows except={step && timerId(recipe.id, step.id)} />
+        {step && (
+          <nav className="cook-nav" aria-label={t('method')}>
+            <button type="button" className="cook-back" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label={t('back')}>
+              <ChevronLeft />
+            </button>
+            <button type="button" className="cook-next" onClick={forward}>
+              {looking === 'ahead' ? (
+                t('backToStep', { n: next + 1 })
+              ) : looking === 'behind' ? (
+                <>{t('next')} <ChevronRight /></>
+              ) : (
+                <><Check /> {t(index === steps.length - 1 ? 'finishStep' : 'doneNext')}</>
+              )}
+            </button>
+          </nav>
+        )}
+      </div>
     </main>
   );
 };

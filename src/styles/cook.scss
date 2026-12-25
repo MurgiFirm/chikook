@@ -1,0 +1,346 @@
+// The cooking screen: full screen in the colour of the pot, read from across the kitchen.
+.cook {
+  --back: #574c45;
+  --on: #ffffff;
+  --button-ink: #181310;
+  --row: #e8a700;
+  --row-ink: #181310;
+  --ring: #181310;
+  --ring-ink: #ffffff;
+
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--back);
+  color: var(--on);
+  transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &.fry { --back: #7a430f; --button-ink: #7a430f; }
+  &.masala { --back: #a8281c; --button-ink: #a8281c; }
+  &.finish { --back: #1d6638; --button-ink: #1d6638; }
+  // Amber is too light for white words.
+  &.simmer { --back: #e8a700; --on: #181310; --row: #181310; --row-ink: #ffffff; }
+
+  :focus-visible { outline-color: var(--on); }
+  .icon-btn:hover { background: color-mix(in srgb, var(--on) 14%, transparent); }
+  ::selection { background: var(--on); color: var(--back); }
+}
+
+html.dark .cook {
+  &.fry { --back: #562d08; }
+  &.masala { --back: #7d1b12; }
+  &.finish { --back: #124a27; }
+  &.simmer { --back: #c48d00; }
+}
+
+.cook-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: calc(0.375rem + env(safe-area-inset-top)) 0.75rem 0.25rem 0.25rem;
+
+  h1 { flex: 1; min-width: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.15; }
+}
+
+.lang-switch {
+  min-height: 48px;
+  min-width: 64px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  position: relative;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &::after { content: ''; position: absolute; inset: 6px 0; border: 1.5px solid currentColor; border-radius: 99px; }
+  span { opacity: 0.72; }
+  .on { opacity: 1; font-weight: 800; }
+}
+
+.cook-strip {
+  flex: none;
+  margin: 0 1rem;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
+
+  // On white, whatever the theme.
+  .fry { --stage: #7a430f; }
+  .masala { --stage: #a8281c; }
+  .finish { --stage: #1d6638; }
+  .other { --stage: #574c45; }
+  i { height: 12px; min-width: 6px; }
+  .current { outline: 2px solid #181310; outline-offset: 1px; opacity: 1; }
+}
+
+.cook-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.5rem;
+
+  // YouTube needs 200px and nothing drawn on top.
+  .step-clip { flex: 1 0 auto; max-height: 480px; display: flex; flex-direction: column; }
+}
+
+.step-clip-box {
+  flex: 1 0 clamp(200px, 26dvh, 340px);
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+.step-clip-player { position: absolute; inset: 0; }
+.step-clip-player iframe { width: 100%; height: 100%; border: 0; }
+
+.step-clip {
+  figcaption, .step-clip-note { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; font-size: 0.9375rem; font-weight: 500; }
+  a, button { min-height: 48px; display: inline-flex; align-items: center; gap: 0.375rem; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  figcaption a { min-height: 40px; }
+  svg { width: 16px; height: 16px; }
+}
+
+.cook-text { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.cook-step {
+  font-size: clamp(2rem, 9.4vw, 3.25rem);
+  font-weight: 700;
+  font-stretch: 86%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+
+  &.long { font-size: clamp(1.625rem, 7.2vw, 2.5rem); line-height: 1.14; }
+  &:lang(bn) { font-size: clamp(1.75rem, 7.8vw, 2.75rem); line-height: 1.28; letter-spacing: 0; }
+  &.long:lang(bn) { font-size: clamp(1.4375rem, 6.3vw, 2.25rem); }
+}
+
+.cook-when, .cook-note { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+
+.cook-time {
+  font-size: clamp(5rem, 27vw, 9rem);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+
+  &:lang(bn) { font-size: clamp(4rem, 21vw, 7.5rem); line-height: 1.1; }
+  &.long { font-size: clamp(3.75rem, 20vw, 7rem); }
+  &.long:lang(bn) { font-size: clamp(3rem, 15.5vw, 6rem); }
+  &.up { font-size: clamp(3rem, 15vw, 5.5rem); }
+}
+
+.cook-clock.ringing {
+  padding: 0.875rem 1rem 0.25rem;
+  border-radius: 18px;
+  background: #fff;
+  color: #181310;
+  animation: ring 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.cook-ago { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+
+@keyframes ring {
+  0% { box-shadow: 0 2px 0 0 rgb(255 255 255 / 0.55); }
+  70%, 100% { box-shadow: 0 2px 0 18px rgb(255 255 255 / 0); }
+}
+
+.cook-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+
+  button { min-height: 48px; display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 700; cursor: pointer; }
+  svg { width: 20px; height: 20px; }
+}
+
+.cook-start {
+  min-height: 64px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 1.5rem;
+  border: 2px solid var(--on);
+  border-radius: 18px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  svg { width: 24px; height: 24px; fill: currentColor; }
+}
+
+.cook-foot { flex: none; display: flex; flex-direction: column; gap: 0.625rem; padding: 0.375rem 1rem calc(0.875rem + env(safe-area-inset-bottom)); }
+
+.cook-nav { display: flex; gap: 0.625rem; }
+.cook-back, .cook-next {
+  height: 68px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: transform 0.12s;
+
+  &:active { transform: scale(0.97); }
+}
+.cook-back { flex: 0 0 68px; border: 2px solid var(--on); svg { width: 28px; height: 28px; } &:disabled { opacity: 0.4; cursor: default; } }
+.cook-next { &:lang(bn) { font-size: 1.3125rem; gap: 0.375rem; } flex: 1; background: #fff; color: var(--button-ink); font-size: 1.5rem; font-weight: 800; text-decoration: none; svg { width: 28px; height: 28px; stroke-width: 3; } }
+
+.cook-finished {
+  justify-content: center;
+  gap: 1.25rem;
+  .picture { flex: 0 1 auto; aspect-ratio: 16 / 9; }
+  .cook-text { margin: 0; }
+}
+
+// ── Timers as rows: in the cooking screen, and at the bottom of the other pages ──
+.timer-bar {
+  --row: #e8a700;
+  --row-ink: #181310;
+  --ring: var(--action);
+  --ring-ink: #ffffff;
+
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 900;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem calc(0.625rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  box-shadow: 0 -4px 18px rgb(0 0 0 / 0.14);
+
+  > * { width: 100%; max-width: 680px; margin-inline: auto; }
+}
+.timer-gap { height: var(--timer-bar-height, 0px); }
+
+.timer-rows { list-style: none; display: grid; gap: 0.5rem; max-height: 46dvh; overflow-y: auto; }
+
+.timer-row {
+  border-radius: 14px;
+  background: var(--row);
+  color: var(--row-ink);
+  padding: 0 0.25rem 0 0;
+
+  .icon-btn:hover { background: rgb(0 0 0 / 0.1); }
+  :focus-visible { outline-color: var(--row-ink); outline-offset: -4px; }
+}
+
+.row-line { display: flex; align-items: center; }
+
+.row-what {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.625rem;
+  text-align: left;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+
+  svg { width: 20px; height: 20px; flex: none; transition: transform 0.2s; }
+  &[aria-expanded='true'] svg { transform: rotate(180deg); }
+  > span { flex: 1; min-width: 0; padding-block: 0.375rem; }
+  small { display: block; font-size: 0.9375rem; font-weight: 500; }
+  strong { font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+}
+
+.row-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 0.625rem 0.625rem; }
+
+.row-btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1.5px solid currentColor;
+  border-radius: 12px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+
+  svg { width: 18px; height: 18px; }
+  &:active { transform: scale(0.97); }
+}
+
+.timer-row.ringing {
+  padding: 0.75rem 0.25rem 0.125rem;
+  background: var(--ring);
+  color: var(--ring-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+
+  p { padding: 0 0.75rem; }
+  .ring-title { display: flex; align-items: center; gap: 0.5rem; font-size: 1.75rem; font-weight: 800; font-stretch: 86%; line-height: 1.2; svg { width: 28px; height: 28px; animation: shake 1.8s ease-in-out infinite; } }
+  .ring-name { font-size: 1.1875rem; font-weight: 700; }
+  .row-btns { margin-top: 0.375rem; }
+  .row-btn { min-height: 56px; }
+  .row-btn.main { background: var(--ring-ink); color: var(--ring); border-color: var(--ring-ink); }
+}
+
+@keyframes shake {
+  0%, 40%, 100% { transform: rotate(0); }
+  8%, 24% { transform: rotate(-14deg); }
+  16%, 32% { transform: rotate(14deg); }
+}
+
+.timer-tip, .notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.35;
+
+  p { flex: 1 1 14rem; }
+  .row-btn { flex: 0 1 auto; }
+}
+.notice { flex: none; padding: 0.5rem 1rem 0; }
+
+// While another timer rings there is less room: the words and the clock come first.
+.cook:has(.timer-row.ringing) .cook-body .step-clip { order: 2; }
+
+// Short phones: the words and the clock come first, the clip is a scroll away.
+@media (max-height: 720px) and (orientation: portrait) {
+  .cook-body .step-clip { order: 2; }
+}
+
+// On its side: clip on the left, words on the right.
+@media (orientation: landscape) and (max-height: 560px) {
+  .cook { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .cook-body { flex-direction: row; align-items: flex-start; gap: 1.25rem; padding-top: 0.5rem; }
+  .cook-body .step-clip { flex: 0 0 42%; }
+  .step-clip-box { flex: 0 0 200px; }
+  .cook-text { flex: 1; }
+  .cook-step, .cook-step.long { font-size: 1.625rem; }
+  .cook-time, .cook-time.long { font-size: 4rem; }
+  .cook-foot { flex-direction: row; align-items: flex-end; padding-block: 0.25rem 0.5rem; > ul, > .timer-tip { flex: 1; } }
+  .cook-nav { flex: 1; }
+  .cook-back, .cook-next { height: 56px; }
+  .cook-finished .picture { width: 40%; }
+}
+
+// Tablets and computers: the same screen, centred.
+@media (min-width: 720px) and (min-height: 561px) {
+  .cook > * { width: 100%; max-width: 720px; margin-inline: auto; }
+  .cook-strip { width: calc(100% - 2rem); max-width: 688px; }
+}

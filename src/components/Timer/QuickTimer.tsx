@@ -35,7 +35,7 @@ const QuickTimer: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <div ref={dialog} tabIndex={-1} className="quick-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-title">
         <div className="quick-head">
           <h2 id="quick-title">Quick timer</h2>
-          <button type="button" className="cook-icon-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X />
           </button>
         </div>
