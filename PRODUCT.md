@@ -33,22 +33,24 @@ can run as its own named timer alongside others.
 ## Capabilities and Constraints
 
 - Built-in recipes plus import by JSON; progress per recipe; several timers that survive a reload;
-  one-step cook mode and a full step list; keep-screen-on; light and dark.
+  one-step cook mode and a full step list; keep-screen-on; one look.
 - Every recipe gets its own shareable link.
 - Interface and steps in English and Bangla with a switch. Bangla needs proofreading by a Bangla speaker.
 - Chicken only, from the Banglar Rannaghor YouTube channel.
 - Credit and link the original; embed video, never download it; steps in our own words; no copied photos;
   no bulk copying of their site. Never invent an amount or time. Keep the source's doneness checks.
-- Dish pictures are YouTube's thumbnails of the recipe videos, loaded from YouTube.
+- Dish pictures are YouTube's own pictures of the recipe videos, loaded from YouTube.
+- A step's video shows only that step's part: no bar for the whole video, and nothing drawn over the player.
 
 ## Brand Commitments
 
 - Name: the app calls itself ChefTimer (one line in `src/brand.ts`); the repository is Chikook. The choice is still open.
-- Look A, "Colour of the pot": the cooking screen takes the colour of what the pot is doing.
+- Look "Banana leaf", picked by the owner on 2026-12-25: deep green, light words, one marigold yellow. See DESIGN.md.
+- What the owner disliked before it: too much to look at, feeling like a website, awkward while cooking.
 
 ## Evidence on Hand
 
-- One published recipe and four built but held (draft PR #36) until the creator gives permission (issue #13).
+- Five published recipes. The owner confirmed the creator's permission (issue #13).
 - Per-step video clip times for all five.
 - No own photography, testimonials, ratings or usage numbers. None may be invented.
 

@@ -42,6 +42,8 @@ export interface Recipe {
   ingredients?: Ingredient[];
   credit?: { name: string; links: { label: string; url: string }[] };
   video?: { youtubeId: string; shape: VideoShape };
+  /** Which of YouTube's own pictures of the video shows the dish best, and the part of it to show. */
+  picture?: { file: string; at?: string; zoom?: number };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -65,6 +67,7 @@ export const villageChickenCurry: Recipe = {
     ],
   },
   video: { youtubeId: "rV5geR7z7uk", shape: "square" },
+  picture: { file: "maxres1", zoom: 1.03 },
   ingredients: [
     { amount: "1 kg", name: "chicken, curry cut", nameBn: "মুরগি, ঝোলের টুকরো", amountBn: "১ কেজি" },
     { amount: "2 medium", name: "potatoes, in small cubes", nameBn: "আলু, ছোট টুকরো", amountBn: "২টি মাঝারি" },
@@ -126,6 +129,7 @@ const onePanChicken: Recipe = {
   descriptionBn: "আলাদা পানি ছাড়া, মুরগি আর পেঁয়াজের নিজের রসেই রান্না।",
   credit: byBanglarRannaghor("wgqk0cZkv6Q", "easy-one-pan-chicken-curry-perfect-for-students-busy-weeknights"),
   video: { youtubeId: "wgqk0cZkv6Q", shape: "vertical" },
+  picture: { file: "oardefault", at: "50% 60%" },
   ingredients: [
     { amount: "1 kg", name: "chicken, small curry cut", nameBn: "মুরগি, ঝোলের ছোট টুকরো", amountBn: "১ কেজি" },
     { amount: "1 tsp", name: "salt", nameBn: "লবণ", amountBn: "১ চা চামচ" },
@@ -165,6 +169,7 @@ const mamarKhichuri: Recipe = {
   soakTimeBn: "মুগ ডাল ১ ঘণ্টা, মসুর ডাল ও চাল ৩০ মিনিট",
   credit: byBanglarRannaghor("CpLF2KQZdNM", "mouthwatering-puran-dhakar-mamar-chicken-khichuri-recipe"),
   video: { youtubeId: "CpLF2KQZdNM", shape: "square" },
+  picture: { file: "maxres3", zoom: 1.03 },
   ingredients: [
     { amount: "1.2 kg", name: "chicken, one whole bird in small curry cut", nameBn: "আস্ত মুরগি, ঝোলের ছোট টুকরো করে কাটা", amountBn: "১.২ কেজি" },
     { amount: "1 tbsp", name: "lemon juice", nameBn: "লেবুর রস", amountBn: "১ টেবিল চামচ" },
@@ -222,6 +227,7 @@ const chickenChaap: Recipe = {
   descriptionBn: "মসলায় মাখা হাড়সহ মুরগি, ওপরে বেসনের পাতলা মচমচে আবরণ। ৪ টুকরো হয়।",
   credit: byBanglarRannaghor("RVObVpUQjPE", "crispy-dhakaiya-chicken-chaap"),
   video: { youtubeId: "RVObVpUQjPE", shape: "vertical" },
+  picture: { file: "maxresdefault", at: "38% 80%", zoom: 1.6 },
   ingredients: [
     { amount: "1", name: "whole chicken, cut into 4 bone-in pieces", nameBn: "আস্ত মুরগি, হাড়সহ ৪ টুকরো", amountBn: "১টি" },
     { amount: "1½ tsp", name: "garlic paste", nameBn: "রসুন বাটা", amountBn: "১½ চা চামচ" },
@@ -264,6 +270,7 @@ const morogPulao: Recipe = {
   soakTimeBn: "চাল ৩০ মিনিট",
   credit: byBanglarRannaghor("bjzd8TP8qck", "the-perfect-morog-pulao-recipe"),
   video: { youtubeId: "bjzd8TP8qck", shape: "vertical" },
+  picture: { file: "maxresdefault", at: "0% 100%", zoom: 1.72 },
   ingredients: [
     { amount: "1", name: "whole chicken (about 3-3.5 lb), in 10 pieces", nameBn: "আস্ত মুরগি (প্রায় ৩-৩.৫ পাউন্ড), ১০ টুকরো", amountBn: "১টি" },
     { amount: "1 tsp", name: "white peppercorns", nameBn: "সাদা গোলমরিচ", amountBn: "১ চা চামচ" },

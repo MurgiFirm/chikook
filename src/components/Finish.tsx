@@ -25,7 +25,7 @@ const Finish: React.FC<{ recipe: Recipe; back: () => void }> = ({ recipe, back }
         </svg>
       </div>
       <div className="cook-text" role="status">
-        <p className="cook-step">{t('ready', { name: recipeName(recipe) })}</p>
+        <h1 className="cook-step">{t('ready', { name: recipeName(recipe) })}</h1>
         <p className="cook-when">{t('enjoy')}</p>
       </div>
       <div className="cook-nav">

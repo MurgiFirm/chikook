@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#a8281c"/><g transform="translate(256 262) scale(0.82) translate(-256 -256)">
-<rect x="226" y="92" width="60" height="44" rx="20" fill="#fff"/>
-<path d="M96 196c0-40 72-72 160-72s160 32 160 72z" fill="#fff"/>
-<rect x="44" y="238" width="424" height="52" rx="26" fill="#fff"/>
-<path d="M96 222h320v118c0 48-34 80-82 80H178c-48 0-82-32-82-80z" fill="#fff"/>
-<g><rect x="128" y="258" width="56" height="116" rx="16" fill="#7a430f"/><rect x="196" y="258" width="120" height="116" rx="16" fill="#e8a700"/><rect x="328" y="258" width="56" height="116" rx="16" fill="#1d6638"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0c3524"/><g transform="translate(256 262) scale(0.82) translate(-256 -256)">
+<rect x="226" y="92" width="60" height="44" rx="20" fill="#ffc02e"/>
+<path d="M96 196c0-40 72-72 160-72s160 32 160 72z" fill="#ffc02e"/>
+<rect x="44" y="238" width="424" height="52" rx="26" fill="#ffc02e"/>
+<path d="M96 222h320v118c0 48-34 80-82 80H178c-48 0-82-32-82-80z" fill="#ffc02e"/>
+</g></svg>

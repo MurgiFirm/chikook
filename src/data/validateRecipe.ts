@@ -81,6 +81,17 @@ function credit(v: unknown): Recipe['credit'] {
   return { name: required(v.name, '"credit.name"'), links: links ?? [] };
 }
 
+function picture(v: unknown): Recipe['picture'] {
+  if (v === undefined) return undefined;
+  if (!isObject(v) || typeof v.file !== 'string' || !/^\w+$/.test(v.file)) {
+    throw new Invalid('"picture.file" must be the name of one of YouTube’s pictures, such as "maxres1"');
+  }
+  if (v.zoom !== undefined && (typeof v.zoom !== 'number' || !(v.zoom >= 1 && v.zoom <= 4))) {
+    throw new Invalid('"picture.zoom" must be a number from 1 to 4');
+  }
+  return compact({ file: v.file, at: text(v.at, '"picture.at"'), zoom: v.zoom as number | undefined });
+}
+
 function video(v: unknown): Recipe['video'] {
   if (v === undefined) return undefined;
   if (!isObject(v) || typeof v.youtubeId !== 'string' || !/^[\w-]{11}$/.test(v.youtubeId)) {
@@ -126,6 +137,7 @@ function build(raw: unknown): Recipe {
     ),
     credit: credit(raw.credit),
     video: clipsVideo,
+    picture: picture(raw.picture),
   });
 }
 
