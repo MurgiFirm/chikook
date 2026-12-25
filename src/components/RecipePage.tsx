@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ExternalLink, Flame, RotateCcw, Share2, Trash2 } from 'lucide-react';
-import { BUILTIN_RECIPES, type Recipe } from '../data/recipes';
+import { BUILTIN_RECIPES, type Ingredient, type Recipe } from '../data/recipes';
 import { useConfirmTap } from '../hooks/useConfirmTap';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/strings';
@@ -18,21 +18,52 @@ const Ingredients: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
   const { t, pick, amount } = useT();
   const got = useCookingStore((s) => s.got[recipe.id]) ?? [];
   const toggle = useCookingStore((s) => s.toggleGot);
-  const list = recipe.ingredients ?? [];
+  const bachelor = useCookingStore((s) => s.bachelor.includes(recipe.id));
+  const setBachelor = useCookingStore((s) => s.setBachelor);
+  const all = recipe.ingredients ?? [];
+  const must = all.filter((i) => !i.skipAt);
+  const nice = all.filter((i) => i.skipAt);
+  const shown = bachelor ? must : all;
+  const ready = shown.filter((i) => got.includes(i.name)).length;
+  const list = (items: Ingredient[]) => (
+    <ul>
+      {items.map((i) => (
+        <li key={i.name}>
+          <label>
+            <input type="checkbox" checked={got.includes(i.name)} onChange={() => toggle(recipe.id, i.name)} />
+            <span><span className="got">{pick(i.name, i.nameBn)}</span></span>
+            <strong>{amount(i)}</strong>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div className="ingredients">
-      <p className="got-count" aria-live="polite">{t(got.length ? 'gotOf' : 'tickHelp', { n: got.length, total: list.length })}</p>
-      <ul>
-        {list.map((i) => (
-          <li key={i.name}>
-            <label>
-              <input type="checkbox" checked={got.includes(i.name)} onChange={() => toggle(recipe.id, i.name)} />
-              <span><span className="got">{pick(i.name, i.nameBn)}</span></span>
-              <strong>{amount(i)}</strong>
-            </label>
-          </li>
-        ))}
-      </ul>
+      {nice.length > 0 && (
+        <>
+          <fieldset className="version">
+            <legend className="sr-only">{t('version')}</legend>
+            {[false, true].map((on) => (
+              <label key={String(on)}>
+                <input type="radio" name="version" checked={bachelor === on} onChange={() => setBachelor(recipe.id, on)} />
+                {t(on ? 'bachelor' : 'fullRecipe')}
+              </label>
+            ))}
+          </fieldset>
+          {bachelor && <p className="version-help">{t('bachelorHelp', { n: must.length, total: all.length })}</p>}
+        </>
+      )}
+      <p className="got-count" aria-live="polite">{t(ready ? 'gotOf' : 'tickHelp', { n: ready, total: shown.length })}</p>
+      {nice.length > 0 && <h2>{t('mustHave')}</h2>}
+      {list(must)}
+      {nice.length > 0 && !bachelor && (
+        <>
+          <h2>{t('niceToHave')}</h2>
+          <p className="version-help">{t('niceHelp')}</p>
+          {list(nice)}
+        </>
+      )}
     </div>
   );
 };

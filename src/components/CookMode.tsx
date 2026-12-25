@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Flame, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2, X } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
+import { useLeftOut } from '../hooks/useLeftOut';
 import { useNow } from '../hooks/useNow';
 import { useT } from '../i18n';
 import { forgetStepAsked, goUp, openPanel, recipeUrl, stepAsked, useRoute } from '../router';
@@ -152,6 +153,7 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
   });
 
   const words = (s: { description: string; descriptionBn?: string }) => pick(s.description, s.descriptionBn);
+  const { whole, names } = useLeftOut(recipe)(step ?? steps[0]);
   const after = !looking && steps[index + 1];
 
   return (
@@ -184,7 +186,8 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
           <div className={timer ? 'cook-text timed' : 'cook-text'} key={step.id}>
             {looking === 'ahead' && <p className="cook-note">{t('lookingAhead')}</p>}
             {timer && <Clock timer={timer} />}
-            <p className={`cook-step ${words(step).length > 180 ? 'long longer' : words(step).length > 110 ? 'long' : ''}`}>
+            {names && <p className="cook-skip">{whole ? t('skipStep') : t('leaveOut', { names })}</p>}
+            <p className={`cook-step ${whole ? 'skipped' : ''} ${words(step).length > 180 ? 'long longer' : words(step).length > 110 || names ? 'long' : ''}`}>
               {amounts(words(step)).map((p, i) => (p.amount ? <strong key={i}>{p.text}</strong> : p.text))}
             </p>
             {!timer && step.timerDuration && !looking && (
@@ -194,8 +197,8 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
                 </button>
               </div>
             )}
-            {step.heat && <p className="cook-heat"><Flame aria-hidden="true" /> {heat(step.heat)}</p>}
-            {step.doneWhen && (
+            {step.heat && !whole && <p className="cook-heat"><Flame aria-hidden="true" /> {heat(step.heat)}</p>}
+            {step.doneWhen && !whole && (
               <p className="cook-when">
                 {t('doneWhen')}: <b>{pick(step.doneWhen, step.doneWhenBn)}</b>
               </p>
@@ -236,7 +239,7 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
               ) : looking === 'behind' ? (
                 <>{t('next')} <ChevronRight /></>
               ) : (
-                <><Check /> {t(index === steps.length - 1 ? 'finishStep' : 'doneNext')}</>
+                <><Check /> {t(index === steps.length - 1 ? 'finishStep' : whole ? 'skipNext' : 'doneNext')}</>
               )}
             </button>
           </nav>

@@ -41,6 +41,9 @@ interface CookingStore {
   /** Ingredients ticked as ready, by name, for each recipe. */
   got: Record<string, string[]>;
   toggleGot: (recipeId: string, name: string) => void;
+  /** Recipes cooked as the bachelor version: without the nice-to-haves. */
+  bachelor: string[];
+  setBachelor: (recipeId: string, on: boolean) => void;
 
   toggleStep: (recipeId: string, stepId: number) => void;
   /** Already this far: every step before this one counts as done, and their timers stop. */
@@ -62,6 +65,10 @@ export const useCookingStore = create<CookingStore>()(
     (set, get) => ({
       progress: {},
       got: {},
+      bachelor: [],
+
+      setBachelor: (recipeId, on) =>
+        set((s) => ({ bachelor: [...s.bachelor.filter((id) => id !== recipeId), ...(on ? [recipeId] : [])] })),
 
       toggleGot: (recipeId, name) =>
         set((s) => {
@@ -135,8 +142,8 @@ export const useCookingStore = create<CookingStore>()(
         return { progress: recipeId && done.length ? { [recipeId]: done } : {} } as CookingStore;
       },
       merge: (saved, current) => {
-        const { progress, got } = isObject(saved) ? saved : {};
-        return { ...current, progress: lists<number>(progress), got: lists<string>(got) };
+        const { progress, got, bachelor } = isObject(saved) ? saved : {};
+        return { ...current, progress: lists<number>(progress), got: lists<string>(got), bachelor: Array.isArray(bachelor) ? bachelor : [] };
       },
     }
   )
