@@ -86,6 +86,7 @@ export const en = {
   timerName: 'Name (optional)',
   timerExample: 'Rice',
   otherMinutes: 'Other (minutes)',
+  min: 'min',
   start: 'Start',
   tipKeepOpen: 'Keep this screen open. A locked phone may not ring.',
   tipAllow: 'Allow alerts to be told while you use other apps.',
@@ -131,7 +132,6 @@ export const en = {
   copied: 'Copied',
   importBroken: 'This isn’t valid JSON. Check for a missing comma, bracket or quote.',
   importReplaces: 'Replaces the recipe you have with this id.',
-  save: 'Save',
   saveAndCook: 'Save and open',
 
   broken: 'Something went wrong',
@@ -228,6 +228,7 @@ export const bn: Record<Key, string> = {
   timerName: 'নাম (না দিলেও চলবে)',
   timerExample: 'ভাত',
   otherMinutes: 'অন্য সময় (মিনিট)',
+  min: 'মিনিট',
   start: 'শুরু',
   tipKeepOpen: 'এই স্ক্রিন খোলা রাখুন। ফোন লক থাকলে অ্যালার্ম না-ও বাজতে পারে।',
   tipAllow: 'অন্য অ্যাপে থাকলেও জানতে চাইলে অ্যালার্টের অনুমতি দিন।',
@@ -273,7 +274,6 @@ export const bn: Record<Key, string> = {
   copied: 'কপি হয়েছে',
   importBroken: 'JSON ঠিক নেই। কমা, ব্র্যাকেট বা উদ্ধৃতিচিহ্ন বাদ পড়েছে কি না দেখুন।',
   importReplaces: 'একই id-র আগের রেসিপিটি বদলে যাবে।',
-  save: 'সেভ করুন',
   saveAndCook: 'সেভ করে খুলুন',
 
   broken: 'কিছু একটা সমস্যা হয়েছে',

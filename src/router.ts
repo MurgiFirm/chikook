@@ -35,6 +35,7 @@ const read = (): Route => ({ ...parse(location.pathname, location.hash), panel: 
 let current: Route | null = null;
 const listeners = new Set<() => void>();
 const changed = () => {
+  closing = false;
   current = read();
   listeners.forEach((f) => f());
 };
@@ -72,6 +73,9 @@ export function openPanel(panel: Panel) {
   changed();
 }
 
-export const closePanel = () => {
-  if (entry().panel) history.back();
-};
+let closing = false;
+export function closePanel() {
+  if (closing || !entry().panel) return;
+  closing = true; // Back takes a moment; a second call would go one page too far.
+  history.back();
+}

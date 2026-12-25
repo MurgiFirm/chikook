@@ -4,11 +4,11 @@ import { useRecipeStore } from '../store/recipeStore';
 import { useTimerStore } from '../store/timerStore';
 
 const steps = [
-  { id: 1, emoji: 'a', description: 'First' },
-  { id: 2, emoji: 'b', description: 'Second' },
-  { id: 3, emoji: 'c', description: 'Third', timerDuration: 60 },
+  { id: 1, description: 'First' },
+  { id: 2, description: 'Second' },
+  { id: 3, description: 'Third', timerDuration: 60 },
 ];
-const recipe = (id: string) => ({ id, name: id, emoji: 'x', description: '', steps });
+const recipe = (id: string) => ({ id, name: id, description: '', steps });
 
 const cooking = () => useCookingStore.getState();
 const tick = (id: string, ...stepIds: number[]) => stepIds.forEach((s) => cooking().toggleStep(id, s));

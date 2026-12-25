@@ -13,7 +13,7 @@ it('leaves out damaged saved data and keeps the rest', async () => {
   const good = { id: 'quick:1', recipeId: 'quick', stepId: 1, dish: 'Rice', label: '', duration: 60, endsAt: null, remaining: 30, status: 'paused' };
   save('timers', { timers: [good, null, { id: 'x' }, { ...good, status: 'running' }] });
   save('cooking-storage', { progress: { a: [1], b: null } }, 1);
-  const recipe = { id: 'mine', name: 'Mine', emoji: 'x', description: '', steps: [{ id: 1, description: 'Go', emoji: 'x' }] };
+  const recipe = { id: 'mine', name: 'Mine', description: '', steps: [{ id: 1, description: 'Go' }] };
   save('recipe-library', { custom: [recipe, null, { id: 'z', name: 'z' }], hidden: null, activeRecipeId: 'mine' }, 1);
 
   const { useTimerStore } = await import('../store/timerStore');

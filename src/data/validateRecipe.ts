@@ -59,7 +59,6 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
   return compact({
     id: s.id,
     description: required(s.description, `${n} "description"`),
-    emoji: required(s.emoji, `${n} "emoji"`),
     timerDuration,
     timerMax,
     heat: text(s.heat, `${n} "heat"`),
@@ -96,8 +95,8 @@ function video(v: unknown): Recipe['video'] {
 function build(raw: unknown): Recipe {
   if (!isObject(raw)) throw new Invalid('Root must be a JSON object {}');
   const id = required(raw.id, '"id"');
+  if (id === 'quick') throw new Invalid('"id" can\'t be "quick", the app uses that for quick timers');
   const name = required(raw.name, '"name"');
-  const emoji = required(raw.emoji, '"emoji"');
   if (typeof raw.description !== 'string') throw new Invalid('"description" must be a string');
   const steps = list(raw.steps, '"steps"', step);
   if (!steps?.length) throw new Invalid('"steps" must be a non-empty array');
@@ -109,7 +108,6 @@ function build(raw: unknown): Recipe {
   return compact({
     id,
     name,
-    emoji,
     description: raw.description,
     steps,
     nameBn: text(raw.nameBn, '"nameBn"'),

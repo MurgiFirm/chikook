@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { APP_NAME } from './brand';
 import CookMode from './components/CookMode';
 import Home from './components/Home';
@@ -13,8 +12,7 @@ import { useTheme } from './hooks/useTheme';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useT } from './i18n';
-import { closePanel, navigate, recipeUrl, useRoute } from './router';
-import { useCookingStore } from './store/cookingStore';
+import { useRoute } from './router';
 import { useRecipeStore } from './store/recipeStore';
 import { useSettingsStore } from './store/settingsStore';
 import { useTimerStore } from './store/timerStore';
@@ -22,7 +20,7 @@ import { useTimerStore } from './store/timerStore';
 function App() {
   const route = useRoute();
   const { t, lang, recipeName } = useT();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const id = route.page === 'home' ? null : route.id;
   const recipe = useRecipeStore((s) => s.recipes.find((r) => r.id === id));
   const setActiveRecipe = useRecipeStore((s) => s.setActiveRecipe);
@@ -50,7 +48,7 @@ function App() {
   }, [title, lang]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <OfflineIndicator />
 
       {cooking ? (
@@ -75,42 +73,10 @@ function App() {
       )}
 
       {!cooking && <TimerBar />}
-      {route.panel === 'timer' && <QuickTimer onClose={closePanel} />}
-      <AnimatePresence>
-        {route.panel === 'import' && (
-          <RecipeImport
-            onClose={closePanel}
-            onImported={(added) => {
-              useCookingStore.getState().resetRecipe(added.id); // the new version may have different steps
-              navigate(recipeUrl(added.id), { replace: true });
-            }}
-          />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {route.panel === 'settings' && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="settings-overlay"
-              onClick={closePanel}
-            />
-            <motion.div
-              className="settings-slide"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'tween', duration: 0.3, ease: [0.2, 0, 0, 1] }}
-            >
-              <Settings isOpen onClose={closePanel} theme={theme} onToggleTheme={toggleTheme} />
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </MotionConfig>
+      {route.panel === 'timer' && <QuickTimer />}
+      {route.panel === 'import' && <RecipeImport />}
+      {route.panel === 'settings' && <Settings theme={theme} setTheme={setTheme} />}
+    </>
   );
 }
 

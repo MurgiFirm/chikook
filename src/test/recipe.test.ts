@@ -7,9 +7,9 @@ import { formatRange } from '../utils/duration';
 const base = {
   id: 'r',
   name: 'R',
-  emoji: 'x',
+ 
   description: '',
-  steps: [{ id: 1, emoji: 'a', description: 'One' }],
+  steps: [{ id: 1, description: 'One' }],
 };
 const error = (change: object) => {
   const result = validateRecipe({ ...base, ...change });
@@ -27,6 +27,10 @@ describe('importing', () => {
   it('leaves unknown amounts empty', () => {
     const result = validateRecipe({ ...base, ingredients: [{ name: 'salt', amount: '' }] });
     expect(result.ok && result.recipe.ingredients).toEqual([{ name: 'salt' }]);
+  });
+
+  it('keeps the id of quick timers for quick timers', () => {
+    expect(error({ id: 'quick' })).toContain('quick');
   });
 
   it('rejects two steps with the same number', () => {
