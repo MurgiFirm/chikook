@@ -2,7 +2,6 @@ import React from 'react';
 import { Bell, RotateCcw } from 'lucide-react';
 import { APP_NAME } from '../brand';
 import { useConfirmTap } from '../hooks/useConfirmTap';
-import type { Theme } from '../hooks/useTheme';
 import { useTimerNotification } from '../hooks/useTimerNotification';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/strings';
@@ -53,7 +52,7 @@ const Switch: React.FC<{ name: Key; help: Key; on: boolean; set: (on: boolean) =
   );
 };
 
-const Settings: React.FC<{ theme: Theme; setTheme: (theme: Theme) => void }> = ({ theme, setTheme }) => {
+const Settings: React.FC = () => {
   const { t } = useT();
   const s = useSettingsStore();
   const resetAll = useCookingStore((state) => state.resetAll);
@@ -67,12 +66,6 @@ const Settings: React.FC<{ theme: Theme; setTheme: (theme: Theme) => void }> = (
         value={s.lang}
         options={[['en', 'English', 'en'], ['bn', 'বাংলা', 'bn']]}
         onChange={s.setLang}
-      />
-      <Choice
-        title={t('appearance')}
-        value={theme}
-        options={[['light', t('light')], ['dark', t('dark')]]}
-        onChange={setTheme}
       />
 
       <section>

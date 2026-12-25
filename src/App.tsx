@@ -9,8 +9,6 @@ import Settings from './components/Settings';
 import QuickTimer from './components/Timer/QuickTimer';
 import TimerBar from './components/Timer/TimerBar';
 import UndoSnack from './components/UndoSnack';
-import { useBarColor } from './hooks/useBarColor';
-import { useTheme } from './hooks/useTheme';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useT } from './i18n';
@@ -22,7 +20,6 @@ import { useTimerStore } from './store/timerStore';
 function App() {
   const route = useRoute();
   const { t, lang, recipeName } = useT();
-  const { theme, setTheme } = useTheme();
   const id = route.page === 'home' ? null : route.id;
   const recipe = useRecipeStore((s) => s.recipes.find((r) => r.id === id));
   const setActiveRecipe = useRecipeStore((s) => s.setActiveRecipe);
@@ -30,7 +27,6 @@ function App() {
   const cooking = route.page === 'cook' && !!recipe;
 
   useTimerAlerts();
-  useBarColor(cooking ? '.cook' : 'html', cooking ? '--back' : '--paper', theme);
 
   // Keep the screen on while a recipe is being cooked or a timer is counting.
   const keepAwake = useSettingsStore((s) => s.keepAwake);
@@ -79,7 +75,7 @@ function App() {
       {!cooking && <TimerBar />}
       {route.panel === 'timer' && <QuickTimer />}
       {route.panel === 'import' && <RecipeImport />}
-      {route.panel === 'settings' && <Settings theme={theme} setTheme={setTheme} />}
+      {route.panel === 'settings' && <Settings />}
     </>
   );
 }
