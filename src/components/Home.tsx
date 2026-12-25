@@ -1,7 +1,8 @@
 import React from 'react';
-import { Plus, RotateCcw } from 'lucide-react';
+import { Download, Plus, RotateCcw } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
 import { useT } from '../i18n';
+import { useInstall } from '../install';
 import { openPanel, recipeUrl } from '../router';
 import { useCookingStore } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
@@ -32,6 +33,7 @@ const Facts: React.FC<{ recipe: Recipe; at: number | null }> = ({ recipe, at }) 
 const Home: React.FC = () => {
   const { t, pick, recipeName } = useT();
   const { recipes, hidden, restoreBuiltins } = useRecipeStore();
+  const { how, install } = useInstall();
   const progress = useCookingStore((s) => s.progress);
 
   // What is on the stove comes first.
@@ -85,6 +87,11 @@ const Home: React.FC = () => {
           <button type="button" className="btn" onClick={() => openPanel('import')}>
             <Plus /> {t('addRecipe')}
           </button>
+          {how === 'ask' && (
+            <button type="button" className="btn" onClick={install}>
+              <Download /> {t('install')}
+            </button>
+          )}
           {hidden.length > 0 && (
             <button type="button" className="btn" onClick={restoreBuiltins}>
               <RotateCcw /> {t('restore')}

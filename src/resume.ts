@@ -1,9 +1,15 @@
-import { cookUrl, navigate, parse, recipeUrl } from './router';
+import { cookUrl, homeUrl, navigate, openPanel, parse, recipeUrl } from './router';
 import { useCookingStore } from './store/cookingStore';
 import { useRecipeStore } from './store/recipeStore';
 
 /** The installed app opens on the recipe that was being cooked. In a browser the address decides. */
 export function resumeCooking() {
+  // Opened by holding the app's icon and choosing "Quick timer".
+  if (new URLSearchParams(location.search).has('timer')) {
+    navigate(homeUrl, { replace: true });
+    openPanel('timer');
+    return;
+  }
   if (!matchMedia('(display-mode: standalone)').matches) return;
   if (parse(location.pathname, location.hash).page !== 'home') return;
   const recipe = useRecipeStore.getState().getActiveRecipe();

@@ -8,6 +8,7 @@ import { useT } from '../i18n';
 import type { Key } from '../i18n/strings';
 import { useCookingStore } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
+import InstallApp from './InstallApp';
 import Sheet from './Sheet';
 
 const Choice = <T extends string>(props: {
@@ -93,6 +94,11 @@ const Settings: React.FC<{ theme: Theme; setTheme: (theme: Theme) => void }> = (
           )}
         </section>
       )}
+
+      <section>
+        <h3>{t('install')}</h3>
+        <InstallApp />
+      </section>
 
       <section>
         <h3>{t('clearProgress')}</h3>

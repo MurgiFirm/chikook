@@ -8,6 +8,7 @@ import RecipePage from './components/RecipePage';
 import Settings from './components/Settings';
 import QuickTimer from './components/Timer/QuickTimer';
 import TimerBar from './components/Timer/TimerBar';
+import { useBarColor } from './hooks/useBarColor';
 import { useTheme } from './hooks/useTheme';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -28,6 +29,7 @@ function App() {
   const cooking = route.page === 'cook' && !!recipe;
 
   useTimerAlerts();
+  useBarColor(cooking ? '.cook' : 'html', cooking ? '--back' : '--paper', theme);
 
   // Keep the screen on while a recipe is being cooked or a timer is counting.
   const keepAwake = useSettingsStore((s) => s.keepAwake);
