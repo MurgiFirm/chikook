@@ -73,6 +73,9 @@ export const en = {
   videoOffline: 'The video needs internet. The step is all here without it.',
   videoFailed: 'The video couldn’t load.',
   tryAgain: 'Try again',
+  playVideo: 'Play this step’s video',
+  pauseVideo: 'Pause the video',
+  replayVideo: 'Show this step again',
   screenMayLock: 'Your phone won’t keep the screen on (battery saver?). It may lock while you cook.',
   ok: 'OK',
 
@@ -224,6 +227,9 @@ export const bn: Record<Key, string> = {
   videoOffline: 'ভিডিওর জন্য ইন্টারনেট লাগবে। ধাপটি পুরো এখানেই লেখা আছে।',
   videoFailed: 'ভিডিওটি চালু হয়নি।',
   tryAgain: 'আবার চেষ্টা করুন',
+  playVideo: 'এই ধাপের ভিডিও চালান',
+  pauseVideo: 'ভিডিও থামান',
+  replayVideo: 'ধাপটি আবার দেখান',
   screenMayLock: 'ফোনটি স্ক্রিন জ্বালিয়ে রাখতে দিচ্ছে না (ব্যাটারি সেভার?)। রান্নার মাঝে লক হয়ে যেতে পারে।',
   ok: 'ঠিক আছে',
 
