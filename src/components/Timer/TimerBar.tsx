@@ -1,9 +1,11 @@
 import React from 'react';
+import { useT } from '../../i18n';
 import { useTimerStore } from '../../store/timerStore';
 import TimerRows from './TimerRows';
 
 /** Timers at the bottom of the home and recipe pages. */
 const TimerBar: React.FC = () => {
+  const { t } = useT();
   const any = useTimerStore((s) => s.timers.length > 0);
 
   // Keeps a gap under the page as tall as the bar, so it never hides the end of it.
@@ -21,9 +23,9 @@ const TimerBar: React.FC = () => {
   return (
     <>
       <div className="timer-gap" aria-hidden="true" />
-      <div ref={measure} className={any ? 'timer-bar' : undefined}>
+      <section ref={measure} className={any ? 'timer-bar' : undefined} aria-label={t('timers')}>
         <TimerRows />
-      </div>
+      </section>
     </>
   );
 };

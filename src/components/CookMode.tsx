@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Undo2 } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
+import { useBarColor } from '../hooks/useBarColor';
 import { useNow } from '../hooks/useNow';
 import { useT } from '../i18n';
 import { forgetStepAsked, goUp, openPanel, recipeUrl, stepAsked } from '../router';
@@ -97,6 +98,7 @@ const CookMode: React.FC<{ recipe: Recipe; notice?: React.ReactNode }> = ({ reci
   };
 
   const stage = step ? (step.stage ?? 'other') : 'finish';
+  useBarColor('.cook', '--back', stage);
   const text = step ? pick(step.description, step.descriptionBn) : '';
 
   return (

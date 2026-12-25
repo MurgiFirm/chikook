@@ -12,6 +12,9 @@ interface SettingsStore {
   setAlarmSound: (on: boolean) => void;
   tapSound: boolean;
   setTapSound: (on: boolean) => void;
+  /** The install offer after a finished dish is made once. */
+  installOffered: boolean;
+  seeInstallOffer: () => void;
   timerTipSeen: boolean;
   seeTimerTip: () => void;
   keepAwake: boolean;
@@ -29,6 +32,8 @@ export const useSettingsStore = create<SettingsStore>()(
       setAlarmSound: (alarmSound) => set({ alarmSound }),
       tapSound: soundWasOn,
       setTapSound: (tapSound) => set({ tapSound }),
+      installOffered: false,
+      seeInstallOffer: () => set({ installOffered: true }),
       timerTipSeen: false,
       seeTimerTip: () => set({ timerTipSeen: true }),
       keepAwake: true,
