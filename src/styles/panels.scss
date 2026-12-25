@@ -11,7 +11,7 @@
   color: var(--ink);
 
   &[open] { animation: sheet-up 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
-  &::backdrop { background: rgb(24 19 16 / 0.6); animation: fade 0.25s; }
+  &::backdrop { background: rgb(3 18 11 / 0.7); animation: fade 0.25s; }
   h3 { font-size: 1.1875rem; font-weight: 800; }
 }
 
@@ -39,7 +39,7 @@
   section { display: grid; gap: 0.5rem; justify-items: start; }
   p { color: var(--muted); line-height: 1.4; }
 }
-.sheet-alarm { --ring: var(--action); --ring-ink: #fff; flex: none; padding: 0.625rem 1.125rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.sheet-alarm { flex: none; padding: 0.625rem 1.125rem calc(0.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .app-name { font-weight: 800; }
 
 .choice {
@@ -142,8 +142,8 @@
   gap: 0.625rem;
   padding: 0.75rem 1.125rem;
   border-radius: 14px;
-  background: #181310;
-  color: #fff;
+  background: var(--ink);
+  color: #0c3524;
   font-weight: 600;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
   animation: snack-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -153,7 +153,6 @@
 @keyframes snack-in { from { transform: translateY(-140%); } }
 .snack:has(button) { padding-block: 0.25rem; }
 .snack button { min-height: 48px; padding: 0 0.5rem; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-html.dark .snack { background: #f7f1ec; color: #181310; }
 
 .error-screen {
   min-height: 100dvh;
@@ -183,9 +182,5 @@ html.dark .snack { background: #f7f1ec; color: #181310; }
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }
-  // Colours still fade: that is how a new stage is seen.
-  .cook { transition: background-color 0.3s !important; }
-  .cook-pour { display: none; }
 }
 
-html.dark .sheet { background: #231b17; }

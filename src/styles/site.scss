@@ -1,42 +1,27 @@
-// The site: base, header, home and recipe pages.
-// Each stage of cooking has its colour; everything else stays black on white.
+// Banana leaf: deep green, light words, and one marigold yellow for what matters now.
 
 :root {
-  --paper: #ffffff;
-  --ink: #181310;
-  --muted: #574c45;
-  --line: #e5dfda;
-  --soft: #f5f1ee;
-  --action: #a8281c;
-  --on-action: #ffffff;
+  color-scheme: dark;
+  --paper: #0c3524;
+  --raise: #1a4a35;
+  --deep: #08281b;
+  --ink: #f2fbf0;
+  --muted: #b9dcc5;
+  --line: #356450;
+  --action: #ffc02e;
+  --on-action: #1d1600;
+  --error: #ffb09c;
 
-  // Stage colours as marks on the page.
-  --prepare: #23506e;
-  --fry: #7a430f;
-  --masala: #a8281c;
-  --simmer: #e8a700;
-  --finish: #1d6638;
-  --other: #574c45;
+  --soft: var(--raise);
+  --prepare: #7fc4e8;
+  --fry: #e39a5a;
+  --masala: #ff8a73;
+  --simmer: #ffc02e;
+  --finish: #7ddb9b;
+  --other: #b9dcc5;
 
   --font: 'Anek Bangla Variable', 'Noto Sans Bengali', sans-serif;
-  --round: 16px;
-}
-
-html.dark {
-  color-scheme: dark;
-  --paper: #181310;
-  --ink: #f7f1ec;
-  --muted: #c6bab1;
-  --line: #40352e;
-  --soft: #261e1a;
-  --action: #c9392b;
-
-  --prepare: #4483a8;
-  --fry: #b06a2a;
-  --masala: #db4d3f;
-  --simmer: #e8a700;
-  --finish: #3f9e62;
-  --other: #a3968c;
+  --round: 24px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,7 +34,7 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
 
 body { background: var(--paper); color: var(--ink); font-family: var(--font); }
 
-::selection { background: var(--simmer); color: #181310; }
+::selection { background: var(--action); color: var(--on-action); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 input, textarea { caret-color: var(--action); }
 input[type='checkbox'] { accent-color: var(--action); }
@@ -77,7 +62,7 @@ input[type='checkbox'] { accent-color: var(--action); }
   &:active { transform: scale(0.97); }
 
   &.main { background: var(--action); border-color: var(--action); color: var(--on-action); }
-  &.main:hover { background: color-mix(in srgb, var(--action) 88%, #000); }
+  &.main:hover { background: color-mix(in srgb, var(--action) 88%, #fff); }
   &.small { min-height: 48px; font-size: 1rem; border-width: 1.5px; svg { width: 18px; height: 18px; } }
 }
 
@@ -109,7 +94,6 @@ input[type='checkbox'] { accent-color: var(--action); }
 
 .lead { font-size: 1.125rem; line-height: 1.45; color: var(--muted); max-width: 58ch; margin-top: 0.375rem; }
 .facts { font-size: 1rem; font-weight: 600; color: var(--muted); &.now { color: var(--action); } }
-html.dark .facts.now { color: var(--masala); }
 
 .site-head {
   max-width: 1120px;
@@ -294,14 +278,12 @@ html.dark .facts.now { color: var(--masala); }
   place-items: center;
   border-radius: 12px;
   background: var(--stage);
-  color: #fff;
+  color: #0c3524;
   font-weight: 800;
   font-size: 1.125rem;
 
-  &.simmer { color: #181310; }
   svg { width: 22px; height: 22px; }
 }
-html.dark .step-number { color: #181310; }
 
 .step-text { display: flex; flex-direction: column; gap: 0.125rem; }
 .step-more { font-size: 1rem; font-weight: 600; color: var(--muted); }
@@ -329,4 +311,18 @@ html.dark .step-number { color: #181310; }
   .recipe-go { position: static; margin: 1.5rem 0 0; padding: 0; .btn.main { flex: 0 1 22rem; } flex-direction: row-reverse; justify-content: flex-end; }
   .recipe-body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; margin-top: 2.5rem; align-items: start; }
   .ingredients { position: sticky; top: 1.5rem; }
+}
+
+.lang-switch {
+  min-height: 48px;
+  min-width: 64px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  .on { font-weight: 800; color: var(--action); }
 }

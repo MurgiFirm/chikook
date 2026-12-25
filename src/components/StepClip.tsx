@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ExternalLink, Pause, Play, RotateCcw } from 'lucide-react';
+import { CookingPot, ExternalLink, Pause, Play, RotateCcw } from 'lucide-react';
 import type { Recipe, RecipeStep } from '../data/recipes';
 import { useT } from '../i18n';
 import { loadYouTube, type YTPlayer } from '../utils/youtube';
@@ -37,6 +37,8 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
   const { t } = useT();
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
+  // YouTube's box is plain black until something plays.
+  const [seen, setSeen] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const tryAgain = () => {
     setFailed(false);
@@ -72,6 +74,7 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
     if (!online || !box) return;
     let loop: ReturnType<typeof setInterval> | undefined;
     let gone = false;
+    let reveal: ReturnType<typeof setTimeout> | undefined;
     // YouTube swaps this element for its iframe, so React mustn't own it.
     const target = document.createElement('div');
     box.appendChild(target);
@@ -102,10 +105,13 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
               setFailed(false); // it may arrive after we gave up
               if (part.current.start !== loadedFor) fromStart(!still()); // moved on while it loaded
               loop = setInterval(watch, 200);
+              // A phone may refuse to start it by itself: then YouTube's own play button must be there.
+              reveal = setTimeout(() => setSeen(true), 6000);
             },
             onStateChange: (e: { data: number }) => {
               if (e.data === 0) fromStart(); // the whole video ended
               else if (e.data !== 3) setPlaying(e.data === 1); // 3: loading, between the two
+              if (e.data === 1) setSeen(true);
             },
             onError: () => setFailed(true),
           },
@@ -117,9 +123,11 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
       gone = true;
       clearTimeout(giveUp);
       clearInterval(loop);
+      clearTimeout(reveal);
       player.current?.destroy();
       player.current = null;
       setPlaying(false);
+      setSeen(false);
       box.replaceChildren();
     };
   }, [online, attempt, youtubeId, fromStart]);
@@ -136,7 +144,8 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
         </p>
       ) : null}
       <div className="step-clip-box" hidden={!showing}>
-        <div ref={holder} className="step-clip-player" />
+        {!seen && <p className="step-clip-wait"><CookingPot aria-hidden="true" /> {t('videoLoading')}</p>}
+        <div ref={holder} className={seen ? 'step-clip-player' : 'step-clip-player waiting'} />
       </div>
       <figcaption hidden={!showing}>
         <button
