@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, List, Play, Settings as SettingsIcon } from 'lucide-react';
 import type { Recipe } from '../data/recipes';
+import { forgetStepAsked, stepAsked } from '../router';
 import { canTick, startStepTimer, useCookingStore, useSteps } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { timerId, useTimerStore } from '../store/timerStore';
@@ -25,7 +26,8 @@ const CookMode: React.FC<CookModeProps> = ({ recipe, onExit, onAllSteps, onSetti
   const timers = useTimerStore((s) => s.timers);
 
   // Follows the first unticked step, unless Back has been used to look at an earlier one.
-  const [pinned, setPinned] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(stepAsked);
+  useEffect(forgetStepAsked, []);
   const firstOpen = steps.findIndex((s) => !s.completed);
   const next = firstOpen < 0 ? steps.length : firstOpen;
   const index = pinned ?? next;

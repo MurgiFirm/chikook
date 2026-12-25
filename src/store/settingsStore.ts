@@ -6,6 +6,8 @@ import { jsonStorage, storage } from '../utils/storage';
 const soundWasOn = storage.getItem('sound-enabled') !== 'false';
 
 interface SettingsStore {
+  lang: 'en' | 'bn';
+  setLang: (lang: 'en' | 'bn') => void;
   alarmSound: boolean;
   setAlarmSound: (on: boolean) => void;
   tapSound: boolean;
@@ -21,6 +23,8 @@ interface SettingsStore {
 export const useSettingsStore = create<SettingsStore>()(
   persist(
     (set) => ({
+      lang: navigator.language?.startsWith('bn') ? 'bn' : 'en',
+      setLang: (lang) => set({ lang }),
       alarmSound: soundWasOn,
       setAlarmSound: (alarmSound) => set({ alarmSound }),
       tapSound: soundWasOn,

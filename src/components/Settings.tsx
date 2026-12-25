@@ -1,6 +1,7 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, BookOpen, Smartphone, Video, Music } from 'lucide-react';
+import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, Smartphone, Video, Music } from 'lucide-react';
+import { APP_NAME } from '../brand';
 import { useCookingStore } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useTimerNotification } from '../hooks/useTimerNotification';
@@ -18,10 +19,9 @@ interface SettingsProps {
   onClose: () => void;
   theme: Theme;
   onToggleTheme: () => void;
-  onGoToLibrary: () => void;
 }
 
-const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleTheme, onGoToLibrary }) => {
+const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleTheme }) => {
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
   const [isInstalled, setIsInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches);
   const panel = useDialog<HTMLDivElement>(onClose);
@@ -65,19 +65,6 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </motion.button>
       </div>
 
-      {/* ── Recipes ── */}
-      <div className="settings-section">
-        <div className="section-header">
-          <BookOpen />
-          <h3>Recipes</h3>
-        </div>
-        <p className="section-description">Manage your saved recipes or import new ones</p>
-        <motion.button whileTap={{ scale: 0.95 }} onClick={onGoToLibrary} className="action-btn">
-          <BookOpen style={{ width: 16, height: 16 }} />
-          <span>Open Recipe Library</span>
-        </motion.button>
-      </div>
-
       {/* ── Appearance (Theme) ── */}
       <div className="settings-section">
         <div className="section-header">
@@ -113,7 +100,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </div>
         <p className="section-description">Beep when a timer finishes. Off: the screen still flashes up, and Android vibrates.</p>
         <label className="toggle-row">
-          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {alarmSound ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={alarmSound} onChange={() => setAlarmSound(!alarmSound)} aria-label="Alarm sound" />
@@ -127,7 +114,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </div>
         <p className="section-description">Play a chime when you finish a step</p>
         <label className="toggle-row">
-          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {tapSound ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={tapSound} onChange={() => setTapSound(!tapSound)} aria-label="Tap sounds" />
@@ -142,7 +129,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </div>
         <p className="section-description">Show a short clip on the step you're cooking. Uses internet, so turn it off to save mobile data.</p>
         <label className="toggle-row">
-          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {showClips ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={showClips} onChange={() => setShowClips(!showClips)} aria-label="Show step videos" />
@@ -157,7 +144,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </div>
         <p className="section-description">Stops the phone locking while a recipe is open or a timer is running</p>
         <label className="toggle-row">
-          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
+          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
             {keepAwake ? 'On' : 'Off'}
           </span>
           <input type="checkbox" className="md-switch" checked={keepAwake} onChange={() => setKeepAwake(!keepAwake)} aria-label="Keep screen on" />
@@ -187,7 +174,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
               <span>Blocked in browser</span>
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--md-primary)', fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', fontWeight: 500 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--md-primary)', fontFamily: 'inherit', fontSize: '0.875rem', fontWeight: 500 }}>
               <Check style={{ width: 18, height: 18 }} />
               <span>Notifications enabled</span>
             </div>
@@ -212,7 +199,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
           </>
         ) : (
           <div className="install-instructions">
-            <p>To install ChefTimer:</p>
+            <p>To install {APP_NAME}:</p>
             <ul>
               <li>Android: Menu -&gt; "Add to Home Screen"</li>
               <li>iOS: Share -&gt; "Add to Home Screen"</li>
@@ -234,8 +221,8 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleThe
         </motion.button>
       </div>
 
-      <div style={{ marginTop: 'auto', paddingTop: '2rem', textAlign: 'center', fontFamily: 'Roboto, sans-serif', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.025em' }}>
-        <p>ChefTimer v1.0.0</p>
+      <div style={{ marginTop: 'auto', paddingTop: '2rem', textAlign: 'center', fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.025em' }}>
+        <p>{APP_NAME} v1.0.0</p>
         <p style={{ marginTop: '0.25rem' }}>Made with heart for perfect cooking</p>
       </div>
     </div>

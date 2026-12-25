@@ -7,7 +7,7 @@ import { useCookingStore } from '../store/cookingStore';
 const Finish: React.FC<{ recipe: Recipe; onExit: () => void }> = ({ recipe, onExit }) => {
   const resetRecipe = useCookingStore((s) => s.resetRecipe);
   return (
-    <div className="finish" role="status">
+    <div className="finished" role="status">
       <p className="finish-emoji" aria-hidden="true">🎉</p>
       <p className="finish-title">Your {recipe.name} is ready!</p>
       <button type="button" className="timer-btn solid" onClick={onExit}>

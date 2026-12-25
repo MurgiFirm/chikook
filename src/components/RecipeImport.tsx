@@ -201,7 +201,6 @@ const RecipeImport: React.FC<RecipeImportProps> = ({ onClose, onImported }) => {
                 if (!preview) return;
                 importRecipe(preview);
                 onImported(preview);
-                onClose();
               }}
               disabled={status !== 'valid' || !preview}
             >
