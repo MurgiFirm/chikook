@@ -5,6 +5,7 @@ import type { Recipe } from '../data/recipes';
 import { useRecipeStore } from './recipeStore';
 import { timerId, useTimerStore } from './timerStore';
 import { playChime } from '../utils/alarm';
+import { isObject, jsonStorage, storage } from '../utils/storage';
 
 export interface CookingStep {
   id: number;
@@ -112,6 +113,7 @@ export const useCookingStore = create<CookingStore>()(
     }),
     {
       name: 'cooking-storage',
+      storage: jsonStorage(),
       version: 1,
       // Older versions kept one recipe's steps at a time.
       migrate: (saved) => {
@@ -119,11 +121,18 @@ export const useCookingStore = create<CookingStore>()(
         const done = old?.steps?.filter((s) => s.completed).map((s) => s.id) ?? [];
         let recipeId: string | null = null;
         try {
-          recipeId = JSON.parse(localStorage.getItem('recipe-library') ?? 'null')?.state?.activeRecipeId;
+          recipeId = JSON.parse(storage.getItem('recipe-library') ?? 'null')?.state?.activeRecipeId;
         } catch {
           // Unreadable library: nothing to attach the ticks to.
         }
         return { progress: recipeId && done.length ? { [recipeId]: done } : {} } as CookingStore;
+      },
+      merge: (saved, current) => {
+        const progress = isObject(saved) && isObject(saved.progress) ? saved.progress : {};
+        return {
+          ...current,
+          progress: Object.fromEntries(Object.entries(progress).filter(([, done]) => Array.isArray(done))),
+        } as CookingStore;
       },
     }
   )

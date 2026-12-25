@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { jsonStorage, storage } from '../utils/storage';
 
 // Older versions had one switch for all sounds; start both new ones from it.
-const soundWasOn = localStorage.getItem('sound-enabled') !== 'false';
+const soundWasOn = storage.getItem('sound-enabled') !== 'false';
 
 interface SettingsStore {
   alarmSound: boolean;
@@ -31,6 +32,6 @@ export const useSettingsStore = create<SettingsStore>()(
       showClips: true,
       setShowClips: (showClips) => set({ showClips }),
     }),
-    { name: 'settings' }
+    { name: 'settings', storage: jsonStorage() }
   )
 );

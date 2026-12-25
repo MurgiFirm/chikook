@@ -1,9 +1,7 @@
+import { isObject } from '../utils/storage';
 import type { Ingredient, Recipe, RecipeStep, VideoShape } from './recipes';
 
 class Invalid extends Error {}
-
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function required(v: unknown, what: string): string {
   if (typeof v !== 'string' || !v.trim()) throw new Invalid(`${what} must be a non-empty string`);
@@ -132,6 +130,18 @@ export function validateRecipe(raw: unknown): { ok: true; recipe: Recipe } | { o
     throw e;
   }
 }
+
+/** Saved recipes that are whole enough to show; damaged ones are left out. */
+export const savedRecipes = (v: unknown): Recipe[] =>
+  (Array.isArray(v) ? v : []).filter(
+    (r) =>
+      isObject(r) &&
+      typeof r.id === 'string' &&
+      typeof r.name === 'string' &&
+      Array.isArray(r.steps) &&
+      r.steps.length > 0 &&
+      r.steps.every((s) => isObject(s) && typeof s.description === 'string')
+  );
 
 /** Fixes what older versions let through, so a saved recipe still opens and works. */
 export function repairSaved(recipe: Recipe): Recipe {
