@@ -4,7 +4,7 @@ import { useNow } from '../hooks/useNow';
 import { useT } from '../i18n';
 import { secondsLeft, type Timer } from '../store/timerStore';
 
-const STAGES: (Stage | 'other')[] = ['fry', 'masala', 'simmer', 'finish', 'other'];
+const STAGES: (Stage | 'other')[] = ['prepare', 'fry', 'masala', 'simmer', 'finish', 'other'];
 
 interface StripProps {
   steps: RecipeStep[];

@@ -16,6 +16,7 @@ export const en = {
   restore: 'Bring back deleted recipes',
   pictureOf: 'Picture of {name}',
 
+  prepare: 'Prepare',
   fry: 'Fry',
   masala: 'Bhuna',
   simmer: 'Simmer',
@@ -35,6 +36,8 @@ export const en = {
   prep: 'Prep {n}',
   soak: 'Soak {n}',
   heat: '{heat} heat',
+  lowest: 'lowest',
+  'very low': 'very low',
   low: 'low',
   'medium-low': 'medium-low',
   medium: 'medium',
@@ -165,6 +168,7 @@ export const bn: Record<Key, string> = {
   pictureOf: '{name}-এর ছবি',
 
   fry: 'ভাজা',
+  prepare: 'প্রস্তুতি',
   masala: 'কষানো',
   simmer: 'ঢেকে রান্না',
   finish: 'শেষ',
@@ -183,6 +187,8 @@ export const bn: Record<Key, string> = {
   prep: 'প্রস্তুতি {n}',
   soak: 'ভেজানো {n}',
   heat: '{heat} আঁচ',
+  lowest: 'সবচেয়ে কম',
+  'very low': 'খুব কম',
   low: 'কম',
   'medium-low': 'মাঝারি-কম',
   medium: 'মাঝারি',
