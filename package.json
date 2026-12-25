@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/anek-bangla": "^5.3.1",
     "framer-motion": "^12.34.3",
     "gsap": "^3.15.1",
     "lucide-react": "^0.575.0",
