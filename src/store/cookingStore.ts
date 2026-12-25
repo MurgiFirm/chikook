@@ -43,6 +43,8 @@ interface CookingStore {
   toggleGot: (recipeId: string, name: string) => void;
 
   toggleStep: (recipeId: string, stepId: number) => void;
+  /** Already this far: every step before this one counts as done, and their timers stop. */
+  startFrom: (recipeId: string, stepId: number) => void;
   /** Start over: untick this recipe's steps and stop its timers. */
   resetRecipe: (recipeId: string) => void;
   resetAll: () => void;
@@ -97,6 +99,13 @@ export const useCookingStore = create<CookingStore>()(
         } else {
           useTimerStore.getState().removeWhere((t) => t.recipeId === recipeId && later.includes(t.stepId));
         }
+      },
+
+      startFrom: (recipeId, stepId) => {
+        const steps = useRecipeStore.getState().recipes.find((r) => r.id === recipeId)?.steps ?? [];
+        const before = steps.slice(0, Math.max(0, steps.findIndex((s) => s.id === stepId))).map((s) => s.id);
+        useTimerStore.getState().removeWhere((t) => t.recipeId === recipeId && before.includes(t.stepId));
+        set((s) => ({ progress: { ...s.progress, [recipeId]: before } }));
       },
 
       resetRecipe: (recipeId) => {

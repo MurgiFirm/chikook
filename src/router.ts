@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 /** What is open on top of a page. It has its own history entry, so the phone's Back closes it. */
-export type Panel = 'settings' | 'timer' | 'import';
+export type Panel = 'settings' | 'timer' | 'import' | 'steps' | 'quit';
 
 export type Route = { panel?: Panel } & ({ page: 'home' } | { page: 'recipe' | 'cook'; id: string });
 
@@ -26,6 +26,8 @@ interface Entry {
   panel?: Panel;
   /** The address this one was opened from, so going up can use Back. */
   from?: string;
+  /** For a panel: where the page under it was opened from. */
+  under?: string;
   /** How many entries above the home page this is, if we came from there. */
   deep?: number;
   /** The step to open cooking at. */
@@ -92,6 +94,13 @@ export function navigate(url: string, { replace = false, step }: { replace?: boo
 
 /** To the page above this one. Uses Back when we came from there, so history doesn't pile up. */
 export function goUp(url: string) {
+  const { panel, under } = entry();
+  if (panel) {
+    // The panel goes out of history too.
+    if (under === url) return history.go(-2);
+    window.addEventListener('popstate', () => navigate(url, { replace: true }), { once: true });
+    return history.back();
+  }
   if (entry().from === url) history.back();
   else navigate(url, { replace: true });
 }
@@ -108,7 +117,7 @@ export const stepAsked = () => entry().step ?? null;
 export const forgetStepAsked = () => history.replaceState({ ...entry(), step: undefined }, '');
 
 export function openPanel(panel: Panel) {
-  push({ from: here(), deep: deeper(), panel });
+  push({ from: here(), under: entry().from, deep: deeper(), panel });
   show(current);
 }
 

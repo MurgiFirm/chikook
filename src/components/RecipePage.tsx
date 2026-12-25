@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, Flame, RotateCcw, Share2, Trash2 } from 'lucide-react';
-import { BUILTIN_RECIPES, type Recipe, type Stage } from '../data/recipes';
+import { ArrowLeft, ExternalLink, Flame, RotateCcw, Share2, Trash2 } from 'lucide-react';
+import { BUILTIN_RECIPES, type Recipe } from '../data/recipes';
 import { useConfirmTap } from '../hooks/useConfirmTap';
 import { useT } from '../i18n';
 import type { Key } from '../i18n/strings';
@@ -8,6 +8,7 @@ import { cookUrl, goUp, homeUrl, navigate, recipeUrl } from '../router';
 import { useCookingStore, useSteps } from '../store/cookingStore';
 import { useRecipeStore } from '../store/recipeStore';
 import Link from './Link';
+import Method from './Method';
 import Picture from './Picture';
 import Progress from './Progress';
 
@@ -32,60 +33,6 @@ const Ingredients: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
           </li>
         ))}
       </ul>
-    </div>
-  );
-};
-
-/** Every step, under what the pot is doing. Tapping one opens it. */
-const Method: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
-  const { t, pick, digits, duration, heat } = useT();
-  const steps = useSteps(recipe.id);
-  const next = steps.findIndex((s) => !s.completed);
-  const parts: { name?: Stage; from: number; steps: typeof steps }[] = [];
-  steps.forEach((s, i) => {
-    const last = parts.at(-1);
-    if (last && last.name === s.stage) last.steps.push(s);
-    else parts.push({ name: s.stage, from: i, steps: [s] });
-  });
-  return (
-    <div className="method">
-      {parts.map((part) => (
-        <section key={part.from}>
-          {part.name && <h2>{t(part.name)}</h2>}
-          <ol start={part.from + 1}>
-            {part.steps.map((s, k) => {
-              const i = part.from + k;
-              return (
-                <li key={s.id}>
-                  <Link
-                    href={cookUrl(recipe.id)}
-                    go={() => navigate(cookUrl(recipe.id), { step: i })}
-                    className={s.completed ? 'done' : undefined}
-                    aria-current={i === next && next > 0 ? 'step' : undefined}
-                  >
-                    <span className="step-number">{s.completed ? <Check aria-label={t('stepDone')} /> : digits(i + 1)}</span>
-                    <span className="step-text">
-                      <span>{pick(s.description, s.descriptionBn)}</span>
-                      {(s.timerDuration || s.heat) && (
-                        <span className="step-more">
-                          {[s.timerDuration && duration(s.timerDuration, s.timerMax), s.heat && heat(s.heat)]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                      )}
-                      {s.doneWhen && (
-                        <span className="step-more">
-                          {t('doneWhen')}: {pick(s.doneWhen, s.doneWhenBn)}
-                        </span>
-                      )}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
     </div>
   );
 };
