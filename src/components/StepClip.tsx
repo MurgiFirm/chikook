@@ -70,6 +70,7 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
           events: {
             onReady: () => {
               clearTimeout(giveUp);
+              setFailed(false); // it may arrive after we gave up
               loop = setInterval(() => {
                 if ((player?.getCurrentTime?.() ?? 0) >= end - 0.2) again();
               }, 250);
