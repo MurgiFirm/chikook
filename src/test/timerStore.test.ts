@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bySoonest, legacyTimers, secondsLeft, timerName, useTimerStore } from '../store/timerStore';
+import { bySoonest, legacyTimers, secondsLeft, useTimerStore } from '../store/timerStore';
 import { translator } from '../i18n';
 import { finishedAgo as ago } from '../timerWords';
 import { formatClock } from '../utils/time';
@@ -111,8 +111,8 @@ describe('several timers', () => {
     store().start(spec);
     store().start(rice);
     store().start({ ...spec, recipeId: 'korma', duration: 900 });
-    const names = () => bySoonest(store().timers, Date.now()).map(timerName);
-    expect(names()).toEqual(['Rice', 'Curry · Step 3', 'Curry · Step 3']);
+    const names = () => bySoonest(store().timers, Date.now()).map((t) => `${t.dish} ${t.stepId}`);
+    expect(names()).toEqual(['Rice 1', 'Curry 3', 'Curry 3']);
     wait(600);
     store().tick();
     expect(store().timers.filter((t) => t.status === 'ringing')).toHaveLength(2);

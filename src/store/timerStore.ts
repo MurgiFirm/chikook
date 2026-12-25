@@ -46,9 +46,6 @@ export const bySoonest = (timers: Timer[], now: number) =>
     (a, b) => Number(b.status === 'ringing') - Number(a.status === 'ringing') || secondsLeft(a, now) - secondsLeft(b, now)
   );
 
-/** What to call a timer: quick timers have no step. */
-export const timerName = (t: Timer) => (t.recipeId === 'quick' ? t.dish : `${t.dish} · Step ${t.stepId}`);
-
 /** The single timer older versions saved inside 'cooking-storage'. */
 export function legacyTimers(cookingJson: string | null, libraryJson: string | null): Timer[] {
   try {

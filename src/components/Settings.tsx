@@ -1,231 +1,108 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { X, Volume2, VolumeX, Download, Bell, BellOff, RotateCcw, Check, Sun, Moon, Smartphone, Video, Music } from 'lucide-react';
+import React from 'react';
+import { Bell, RotateCcw } from 'lucide-react';
 import { APP_NAME } from '../brand';
+import { useConfirmTap } from '../hooks/useConfirmTap';
+import type { Theme } from '../hooks/useTheme';
+import { useTimerNotification } from '../hooks/useTimerNotification';
+import { useT } from '../i18n';
+import type { Key } from '../i18n/strings';
 import { useCookingStore } from '../store/cookingStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { useTimerNotification } from '../hooks/useTimerNotification';
-import { useDialog } from '../hooks/useDialog';
-import type { Theme } from '../hooks/useTheme';
+import Sheet from './Sheet';
 
-/** Chrome's install offer; not in the DOM types. */
-interface InstallPrompt extends Event {
-  prompt: () => void;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+const Choice = <T extends string>(props: {
+  title: string;
+  value: T;
+  options: [T, string, string?][];
+  onChange: (value: T) => void;
+}) => (
+  <fieldset className="choice">
+    <legend>{props.title}</legend>
+    {props.options.map(([value, label, lang]) => (
+      <label key={value} lang={lang}>
+        <input
+          type="radio"
+          name={props.title}
+          checked={props.value === value}
+          onChange={() => props.onChange(value)}
+        />
+        {label}
+      </label>
+    ))}
+  </fieldset>
+);
 
-interface SettingsProps {
-  isOpen: boolean;
-  onClose: () => void;
-  theme: Theme;
-  onToggleTheme: () => void;
-}
+const Switch: React.FC<{ name: Key; help: Key; on: boolean; set: (on: boolean) => void }> = ({ name, help, on, set }) => {
+  const { t } = useT();
+  return (
+    <label className="switch">
+      <span>
+        <strong>{t(name)}</strong>
+        <small id={`${name}-help`}>{t(help)}</small>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label={t(name)}
+        aria-describedby={`${name}-help`}
+        checked={on}
+        onChange={() => set(!on)}
+      />
+    </label>
+  );
+};
 
-const Settings: React.FC<SettingsProps> = ({ isOpen, onClose, theme, onToggleTheme }) => {
-  const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
-  const [isInstalled, setIsInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches);
-  const panel = useDialog<HTMLDivElement>(onClose);
+const Settings: React.FC<{ theme: Theme; setTheme: (theme: Theme) => void }> = ({ theme, setTheme }) => {
+  const { t } = useT();
+  const s = useSettingsStore();
   const resetAll = useCookingStore((state) => state.resetAll);
   const { permission, requestPermission, isSupported } = useTimerNotification();
-
-  useEffect(() => {
-    const handleBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e as InstallPrompt);
-    };
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
-
-  const handleInstall = async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === 'accepted') { setInstallPrompt(null); setIsInstalled(true); }
-  };
-
-  const handleReset = () => {
-    if (confirm('Reset all progress? This will clear all completed steps and timers.')) {
-      resetAll();
-      onClose();
-    }
-  };
-
-  const { keepAwake, setKeepAwake, showClips, setShowClips, alarmSound, setAlarmSound, tapSound, setTapSound } =
-    useSettingsStore();
-
-  if (!isOpen) return null;
+  const [sure, clear] = useConfirmTap(resetAll);
 
   return (
-    <div ref={panel} className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabIndex={-1}>
-      <div className="settings-header">
-        <h2 id="settings-title">Settings</h2>
-        <motion.button whileTap={{ scale: 0.9 }} onClick={onClose} className="close-btn" aria-label="Close settings">
-          <X />
-        </motion.button>
-      </div>
+    <Sheet title={t('settings')}>
+      <Choice
+        title={t('language')}
+        value={s.lang}
+        options={[['en', 'English', 'en'], ['bn', 'বাংলা', 'bn']]}
+        onChange={s.setLang}
+      />
+      <Choice
+        title={t('appearance')}
+        value={theme}
+        options={[['light', t('light')], ['dark', t('dark')]]}
+        onChange={setTheme}
+      />
 
-      {/* ── Appearance (Theme) ── */}
-      <div className="settings-section">
-        <div className="section-header">
-          {theme === 'dark' ? <Moon /> : <Sun />}
-          <h3>Appearance</h3>
-        </div>
-        <p className="section-description">Choose your preferred color scheme</p>
-        <div className="theme-selector">
-          <button
-            className={`theme-option${theme === 'light' ? ' active' : ''}`}
-            onClick={() => theme !== 'light' && onToggleTheme()}
-            aria-label="Light theme"
-          >
-            <Sun style={{ width: 18, height: 18 }} />
-            <span>Light</span>
-          </button>
-          <button
-            className={`theme-option${theme === 'dark' ? ' active' : ''}`}
-            onClick={() => theme !== 'dark' && onToggleTheme()}
-            aria-label="Dark theme"
-          >
-            <Moon style={{ width: 18, height: 18 }} />
-            <span>Dark</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── Sound ── */}
-      <div className="settings-section">
-        <div className="section-header">
-          {alarmSound ? <Volume2 /> : <VolumeX />}
-          <h3>Alarm Sound</h3>
-        </div>
-        <p className="section-description">Beep when a timer finishes. Off: the screen still flashes up, and Android vibrates.</p>
-        <label className="toggle-row">
-          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
-            {alarmSound ? 'On' : 'Off'}
-          </span>
-          <input type="checkbox" className="md-switch" checked={alarmSound} onChange={() => setAlarmSound(!alarmSound)} aria-label="Alarm sound" />
-        </label>
-      </div>
-
-      <div className="settings-section">
-        <div className="section-header">
-          <Music />
-          <h3>Tap Sounds</h3>
-        </div>
-        <p className="section-description">Play a chime when you finish a step</p>
-        <label className="toggle-row">
-          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
-            {tapSound ? 'On' : 'Off'}
-          </span>
-          <input type="checkbox" className="md-switch" checked={tapSound} onChange={() => setTapSound(!tapSound)} aria-label="Tap sounds" />
-        </label>
-      </div>
-
-      {/* ── Videos ── */}
-      <div className="settings-section">
-        <div className="section-header">
-          <Video />
-          <h3>Step Videos</h3>
-        </div>
-        <p className="section-description">Show a short clip on the step you're cooking. Uses internet, so turn it off to save mobile data.</p>
-        <label className="toggle-row">
-          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
-            {showClips ? 'On' : 'Off'}
-          </span>
-          <input type="checkbox" className="md-switch" checked={showClips} onChange={() => setShowClips(!showClips)} aria-label="Show step videos" />
-        </label>
-      </div>
-
-      {/* ── Screen ── */}
-      <div className="settings-section">
-        <div className="section-header">
-          <Smartphone />
-          <h3>Keep Screen On</h3>
-        </div>
-        <p className="section-description">Stops the phone locking while a recipe is open or a timer is running</p>
-        <label className="toggle-row">
-          <span style={{ fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.016em' }}>
-            {keepAwake ? 'On' : 'Off'}
-          </span>
-          <input type="checkbox" className="md-switch" checked={keepAwake} onChange={() => setKeepAwake(!keepAwake)} aria-label="Keep screen on" />
-        </label>
-      </div>
+      <section>
+        <h3>{t('whileCooking')}</h3>
+        <Switch name="alarmSound" help="alarmSoundHelp" on={s.alarmSound} set={s.setAlarmSound} />
+        <Switch name="tapSounds" help="tapSoundsHelp" on={s.tapSound} set={s.setTapSound} />
+        <Switch name="stepVideos" help="stepVideosHelp" on={s.showClips} set={s.setShowClips} />
+        <Switch name="keepAwake" help="keepAwakeHelp" on={s.keepAwake} set={s.setKeepAwake} />
+      </section>
 
       {isSupported && (
-        <div className="settings-section">
-          <div className="section-header">
-            {permission === 'granted' ? <Bell /> : <BellOff />}
-            <h3>Notifications</h3>
-          </div>
-          <p className="section-description">
-            {permission === 'granted' ? 'Timer notifications are enabled'
-              : permission === 'denied' ? 'Notifications blocked in browser settings'
-              : 'Get notified when timers complete'}
-          </p>
-          <p className="section-description">Keep the app open while cooking. A locked phone may not ring.</p>
-          {permission !== 'granted' && permission !== 'denied' ? (
-            <motion.button whileTap={{ scale: 0.95 }} onClick={requestPermission} className="action-btn">
-              <Bell style={{ width: 16, height: 16 }} />
-              <span>Enable Notifications</span>
-            </motion.button>
-          ) : permission === 'denied' ? (
-            <div className="action-btn blocked">
-              <BellOff style={{ width: 16, height: 16 }} />
-              <span>Blocked in browser</span>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--md-primary)', fontFamily: 'inherit', fontSize: '0.875rem', fontWeight: 500 }}>
-              <Check style={{ width: 18, height: 18 }} />
-              <span>Notifications enabled</span>
-            </div>
+        <section>
+          <h3>{t('alerts')}</h3>
+          <p>{t(permission === 'granted' ? 'alertsOn' : permission === 'denied' ? 'alertsBlocked' : 'alertsAsk')}</p>
+          {permission === 'default' && (
+            <button type="button" className="btn small" onClick={requestPermission}>
+              <Bell /> {t('allowAlerts')}
+            </button>
           )}
-        </div>
+        </section>
       )}
 
-      <div className="settings-section">
-        <div className="section-header">
-          <Download />
-          <h3>Install App</h3>
-        </div>
-        {isInstalled ? (
-          <p className="section-description">App installed - launch from your home screen.</p>
-        ) : installPrompt ? (
-          <>
-            <p className="section-description">Install for offline access and native feel.</p>
-            <motion.button whileTap={{ scale: 0.95 }} onClick={handleInstall} className="action-btn">
-              <Download style={{ width: 16, height: 16 }} />
-              <span>Install Now</span>
-            </motion.button>
-          </>
-        ) : (
-          <div className="install-instructions">
-            <p>To install {APP_NAME}:</p>
-            <ul>
-              <li>Android: Menu -&gt; "Add to Home Screen"</li>
-              <li>iOS: Share -&gt; "Add to Home Screen"</li>
-              <li>Desktop: Install icon in address bar</li>
-            </ul>
-          </div>
-        )}
-      </div>
-
-      <div className="settings-section">
-        <div className="section-header">
-          <RotateCcw />
-          <h3>Reset Progress</h3>
-        </div>
-        <p className="section-description">Clear all steps and start over</p>
-        <motion.button whileTap={{ scale: 0.95 }} onClick={handleReset} className="action-btn danger">
-          <RotateCcw style={{ width: 16, height: 16 }} />
-          <span>Reset All</span>
-        </motion.button>
-      </div>
-
-      <div style={{ marginTop: 'auto', paddingTop: '2rem', textAlign: 'center', fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--md-on-surface-variant)', letterSpacing: '0.025em' }}>
-        <p>{APP_NAME} v1.0.0</p>
-        <p style={{ marginTop: '0.25rem' }}>Made with heart for perfect cooking</p>
-      </div>
-    </div>
+      <section>
+        <h3>{t('clearProgress')}</h3>
+        <p>{t('clearProgressHelp')}</p>
+        <button type="button" className="btn small" onClick={clear}>
+          <RotateCcw /> {t(sure ? 'tapAgain' : 'clearProgress')}
+        </button>
+      </section>
+      <p className="app-name">{APP_NAME}</p>
+    </Sheet>
   );
 };
 

@@ -3,6 +3,7 @@ import { ArrowLeft, Settings, Timer } from 'lucide-react';
 import { APP_NAME } from '../brand';
 import { useT } from '../i18n';
 import { goUp, homeUrl, openPanel } from '../router';
+import LangSwitch from './LangSwitch';
 import Link from './Link';
 
 /** Top of the home and recipe pages. */
@@ -20,6 +21,7 @@ const SiteHeader: React.FC<{ back?: boolean }> = ({ back }) => {
       <button type="button" className="icon-btn" onClick={() => openPanel('settings')} aria-label={t('settings')}>
         <Settings />
       </button>
+      <LangSwitch />
     </header>
   );
 };

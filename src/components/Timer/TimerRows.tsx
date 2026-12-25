@@ -86,10 +86,10 @@ const Row: React.FC<{ timer: Timer; now: number }> = ({ timer, now }) => {
 };
 
 /** Every timer as a row, ringing ones first. Cook mode leaves out the one it shows itself. */
-const TimerRows: React.FC<{ except?: string }> = ({ except }) => {
+const TimerRows: React.FC<{ except?: string; only?: 'ringing' }> = ({ except, only }) => {
   const words = useT();
   const all = useTimerStore((s) => s.timers);
-  const timers = all.filter((timer) => timer.id !== except);
+  const timers = all.filter((timer) => timer.id !== except && (!only || timer.status === only));
   const now = useNow(timers.some((timer) => timer.status !== 'paused'));
   const ringing = all.filter((timer) => timer.status === 'ringing');
 
@@ -99,7 +99,7 @@ const TimerRows: React.FC<{ except?: string }> = ({ except }) => {
       <p className="sr-only" role="alert">
         {ringing.map((timer) => `${words.t('timesUp')} ${timerWords(timer, words).name}. `).join('')}
       </p>
-      {all.length > 0 && <TimerTip />}
+      {all.length > 0 && !only && <TimerTip />}
       {timers.length > 0 && (
         <ul className="timer-rows" aria-label={words.t('timers')}>
           {bySoonest(timers, now).map((timer) => (
