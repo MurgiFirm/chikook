@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bySoonest, legacyTimers, secondsLeft, timerName, useTimerStore } from '../store/timerStore';
+import { bySoonest, legacyTimers, secondsLeft, useTimerStore } from '../store/timerStore';
+import { translator } from '../i18n';
+import { finishedAgo as ago } from '../timerWords';
 import { formatClock } from '../utils/time';
 
 const spec = { recipeId: 'curry', stepId: 3, dish: 'Curry', label: 'Simmer', duration: 600 };
@@ -21,6 +23,19 @@ describe('timers', () => {
     store().start(spec);
     wait(90);
     expect(left()).toBe(510);
+  });
+
+  it('says how long ago it finished, even after being closed', () => {
+    store().start(spec);
+    wait(600);
+    store().tick();
+    expect(ago(timer(), Date.now(), translator('en'))).toBe('Finished just now');
+    wait(25 * 60);
+    store().tick();
+    expect(ago(timer(), Date.now(), translator('en'))).toBe('Finished 25 min ago');
+    store().addTime(id, 120);
+    expect(ago(timer(), Date.now(), translator('en'))).toBeNull();
+    expect(left()).toBe(120);
   });
 
   it('stands still while paused', () => {
@@ -96,8 +111,8 @@ describe('several timers', () => {
     store().start(spec);
     store().start(rice);
     store().start({ ...spec, recipeId: 'korma', duration: 900 });
-    const names = () => bySoonest(store().timers, Date.now()).map(timerName);
-    expect(names()).toEqual(['Rice', 'Curry · Step 3', 'Curry · Step 3']);
+    const names = () => bySoonest(store().timers, Date.now()).map((t) => `${t.dish} ${t.stepId}`);
+    expect(names()).toEqual(['Rice 1', 'Curry 3', 'Curry 3']);
     wait(600);
     store().tick();
     expect(store().timers.filter((t) => t.status === 'ringing')).toHaveLength(2);

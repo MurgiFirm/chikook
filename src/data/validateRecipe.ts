@@ -1,9 +1,7 @@
-import type { Ingredient, Recipe, RecipeStep, VideoShape } from './recipes';
+import { isObject } from '../utils/storage';
+import type { Ingredient, Recipe, RecipeStep, Stage, VideoShape } from './recipes';
 
 class Invalid extends Error {}
-
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function required(v: unknown, what: string): string {
   if (typeof v !== 'string' || !v.trim()) throw new Invalid(`${what} must be a non-empty string`);
@@ -54,15 +52,20 @@ function step(s: Record<string, unknown>, i: number): RecipeStep {
     }
     clip = { start: c.start, end: c.end };
   }
+  const stage = text(s.stage, `${n} "stage"`);
+  if (stage && !['fry', 'masala', 'simmer', 'finish'].includes(stage)) {
+    throw new Invalid(`${n} "stage" must be "fry", "masala", "simmer" or "finish"`);
+  }
   return compact({
     id: s.id,
     description: required(s.description, `${n} "description"`),
-    emoji: required(s.emoji, `${n} "emoji"`),
     timerDuration,
     timerMax,
     heat: text(s.heat, `${n} "heat"`),
     doneWhen: text(s.doneWhen, `${n} "doneWhen"`),
     descriptionBn: text(s.descriptionBn, `${n} "descriptionBn"`),
+    doneWhenBn: text(s.doneWhenBn, `${n} "doneWhenBn"`),
+    stage: stage as Stage | undefined,
     clip,
   });
 }
@@ -92,8 +95,8 @@ function video(v: unknown): Recipe['video'] {
 function build(raw: unknown): Recipe {
   if (!isObject(raw)) throw new Invalid('Root must be a JSON object {}');
   const id = required(raw.id, '"id"');
+  if (id === 'quick') throw new Invalid('"id" can\'t be "quick", the app uses that for quick timers');
   const name = required(raw.name, '"name"');
-  const emoji = required(raw.emoji, '"emoji"');
   if (typeof raw.description !== 'string') throw new Invalid('"description" must be a string');
   const steps = list(raw.steps, '"steps"', step);
   if (!steps?.length) throw new Invalid('"steps" must be a non-empty array');
@@ -105,10 +108,10 @@ function build(raw: unknown): Recipe {
   return compact({
     id,
     name,
-    emoji,
     description: raw.description,
     steps,
     nameBn: text(raw.nameBn, '"nameBn"'),
+    descriptionBn: text(raw.descriptionBn, '"descriptionBn"'),
     servings: text(raw.servings, '"servings"'),
     prepTime: text(raw.prepTime, '"prepTime"'),
     soakTime: text(raw.soakTime, '"soakTime"'),
@@ -117,6 +120,7 @@ function build(raw: unknown): Recipe {
         name: required(x.name, `Ingredient ${i + 1}: "name"`),
         amount: text(x.amount, `Ingredient ${i + 1}: "amount"`),
         nameBn: text(x.nameBn, `Ingredient ${i + 1}: "nameBn"`),
+        amountBn: text(x.amountBn, `Ingredient ${i + 1}: "amountBn"`),
       })
     ),
     credit: credit(raw.credit),
@@ -132,6 +136,18 @@ export function validateRecipe(raw: unknown): { ok: true; recipe: Recipe } | { o
     throw e;
   }
 }
+
+/** Saved recipes that are whole enough to show; damaged ones are left out. */
+export const savedRecipes = (v: unknown): Recipe[] =>
+  (Array.isArray(v) ? v : []).filter(
+    (r) =>
+      isObject(r) &&
+      typeof r.id === 'string' &&
+      typeof r.name === 'string' &&
+      Array.isArray(r.steps) &&
+      r.steps.length > 0 &&
+      r.steps.every((s) => isObject(s) && typeof s.description === 'string')
+  );
 
 /** Fixes what older versions let through, so a saved recipe still opens and works. */
 export function repairSaved(recipe: Recipe): Recipe {

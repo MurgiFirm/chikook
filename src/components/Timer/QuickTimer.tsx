@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { useT } from '../../i18n';
+import { closePanel } from '../../router';
 import { useTimerStore } from '../../store/timerStore';
-import { useDialog } from '../../hooks/useDialog';
-import { formatDuration } from '../../utils/duration';
+import Sheet from '../Sheet';
 
 const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45];
 
@@ -10,63 +10,51 @@ const PRESETS = [1, 3, 5, 10, 15, 20, 30, 45];
 const newId = () => Date.now();
 
 /** A timer that doesn't belong to any recipe, e.g. for the rice. */
-const QuickTimer: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+const QuickTimer: React.FC = () => {
+  const { t, digits } = useT();
   const start = useTimerStore((s) => s.start);
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState('');
 
-  const dialog = useDialog<HTMLDivElement>(onClose);
-
   const begin = (mins: number) => {
     if (!(mins > 0)) return;
-    const duration = Math.round(mins * 60);
-    start({
-      recipeId: 'quick',
-      stepId: newId(),
-      dish: name.trim() || 'Quick timer',
-      label: formatDuration(duration),
-      duration,
-    });
-    onClose();
+    start({ recipeId: 'quick', stepId: newId(), dish: name.trim(), label: '', duration: Math.round(mins * 60) });
+    closePanel();
   };
+  // A Bangla keyboard types Bangla digits.
+  const typed = Number(minutes.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))));
 
   return (
-    <div className="quick-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={dialog} tabIndex={-1} className="quick-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-title">
-        <div className="quick-head">
-          <h2 id="quick-title">Quick timer</h2>
-          <button type="button" className="cook-icon-btn" onClick={onClose} aria-label="Close">
-            <X />
+    <Sheet title={t('quickTimer')}>
+      <label className="field">
+        {t('timerName')}
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('timerExample')} maxLength={40} />
+      </label>
+      <div className="presets">
+        {PRESETS.map((m) => (
+          <button key={m} type="button" className="btn" onClick={() => begin(m)}>
+            <span>
+              {digits(m)} <small>{t('min')}</small>
+            </span>
           </button>
-        </div>
-        <label>
-          Name (optional)
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Rice" maxLength={40} />
-        </label>
-        <div className="quick-presets">
-          {PRESETS.map((m) => (
-            <button key={m} type="button" className="timer-btn" onClick={() => begin(m)}>
-              {m} min
-            </button>
-          ))}
-        </div>
-        <form
-          className="quick-custom"
-          onSubmit={(e) => {
-            e.preventDefault();
-            begin(Number(minutes));
-          }}
-        >
-          <label>
-            Other (minutes)
-            <input inputMode="decimal" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-          </label>
-          <button type="submit" className="timer-btn solid" disabled={!(Number(minutes) > 0)}>
-            Start
-          </button>
-        </form>
+        ))}
       </div>
-    </div>
+      <form
+        className="custom-time"
+        onSubmit={(e) => {
+          e.preventDefault();
+          begin(typed);
+        }}
+      >
+        <label className="field">
+          {t('otherMinutes')}
+          <input inputMode="decimal" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+        </label>
+        <button type="submit" className="btn main" disabled={!(typed > 0)}>
+          {t('start')}
+        </button>
+      </form>
+    </Sheet>
   );
 };
 

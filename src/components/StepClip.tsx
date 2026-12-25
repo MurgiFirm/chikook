@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, RotateCcw } from 'lucide-react';
 import type { Recipe, RecipeStep } from '../data/recipes';
-import { reducedMotion } from '../utils/motion';
+import { useT } from '../i18n';
 import { loadYouTube, type YTPlayer } from '../utils/youtube';
 
 const subscribeOnline = (changed: () => void) => {
@@ -26,7 +26,20 @@ interface StepClipProps {
 const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
   const holder = useRef<HTMLDivElement>(null);
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine);
+  const { t } = useT();
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const tryAgain = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
+
+  // Back online is worth another try.
+  useEffect(() => {
+    window.addEventListener('online', tryAgain);
+    return () => window.removeEventListener('online', tryAgain);
+  }, []);
+
   const { youtubeId, shape } = video;
   const { start, end } = clip;
 
@@ -53,7 +66,7 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
           host: 'https://www.youtube-nocookie.com',
           width: '100%',
           height: '100%',
-          playerVars: { start, end, autoplay: reducedMotion() ? 0 : 1, mute: 1, playsinline: 1, rel: 0 },
+          playerVars: { start, end, autoplay: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1, mute: 1, playsinline: 1, rel: 0 },
           events: {
             onReady: () => {
               clearTimeout(giveUp);
@@ -77,22 +90,25 @@ const StepClip: React.FC<StepClipProps> = ({ video, clip, creditName }) => {
       player?.destroy();
       box.replaceChildren();
     };
-  }, [online, youtubeId, start, end]);
+  }, [online, attempt, youtubeId, start, end]);
 
   return (
     <figure className="step-clip">
       {!online ? (
-        <p className="step-clip-note">The video needs internet. The step is all here without it.</p>
+        <p className="step-clip-note">{t('videoOffline')}</p>
       ) : failed ? (
-        <p className="step-clip-note">The video couldn't load here. Try the full video below.</p>
+        <p className="step-clip-note">
+          {t('videoFailed')}{' '}
+          <button type="button" onClick={tryAgain}><RotateCcw aria-hidden="true" /> {t('tryAgain')}</button>
+        </p>
       ) : null}
-      <div className="step-clip-box" hidden={!online || failed}>
-        <div ref={holder} className={`step-clip-player ${shape}`} />
+      <div className={`step-clip-box ${shape}`} hidden={!online || failed}>
+        <div ref={holder} className="step-clip-player" />
       </div>
       <figcaption>
-        {creditName && <span>Video: {creditName}</span>}
+        {creditName && <span>{t('videoBy', { name: creditName })}</span>}
         <a href={`https://youtu.be/${youtubeId}?t=${start}`} target="_blank" rel="noreferrer">
-          Watch full video <ExternalLink aria-hidden="true" />
+          {t('watchFull')} <ExternalLink aria-hidden="true" />
         </a>
       </figcaption>
     </figure>

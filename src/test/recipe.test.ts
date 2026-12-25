@@ -7,9 +7,9 @@ import { formatRange } from '../utils/duration';
 const base = {
   id: 'r',
   name: 'R',
-  emoji: 'x',
+ 
   description: '',
-  steps: [{ id: 1, emoji: 'a', description: 'One' }],
+  steps: [{ id: 1, description: 'One' }],
 };
 const error = (change: object) => {
   const result = validateRecipe({ ...base, ...change });
@@ -27,6 +27,10 @@ describe('importing', () => {
   it('leaves unknown amounts empty', () => {
     const result = validateRecipe({ ...base, ingredients: [{ name: 'salt', amount: '' }] });
     expect(result.ok && result.recipe.ingredients).toEqual([{ name: 'salt' }]);
+  });
+
+  it('keeps the id of quick timers for quick timers', () => {
+    expect(error({ id: 'quick' })).toContain('quick');
   });
 
   it('rejects two steps with the same number', () => {
@@ -104,7 +108,7 @@ describe('the built-in curry', () => {
 
   it('has 13 steps, the garlic, and credit with links', () => {
     expect(curry.steps).toHaveLength(13);
-    expect(curry.ingredients).toContainEqual({ amount: '1 tbsp', name: 'garlic paste' });
+    expect(curry.ingredients).toContainEqual(expect.objectContaining({ amount: '1 tbsp', name: 'garlic paste' }));
     expect(text).toContain('youtu.be/rV5geR7z7uk');
     expect(curry.credit?.name).toBe('Banglar Rannaghor');
   });

@@ -1,0 +1,55 @@
+import { expect, it } from 'vitest';
+import { recipePage } from '../build/recipePages';
+import { BUILTIN_RECIPES, type Recipe } from '../data/recipes';
+import { translator } from '../i18n';
+import { bn, en, type Key } from '../i18n/strings';
+import { parse, recipeUrl } from '../router';
+
+it('reads the page from the address', () => {
+  expect(parse('/', '')).toEqual({ page: 'home' });
+  expect(parse('/r/a%20b/', '')).toEqual({ page: 'recipe', id: 'a b' });
+  expect(parse('/r/curry/', '#cook')).toEqual({ page: 'cook', id: 'curry' });
+  expect(parse('/r/%E0%A4%A/', '')).toEqual({ page: 'home' });
+  const id = 'my/own?recipe';
+  expect(parse(recipeUrl(id), '')).toEqual({ page: 'recipe', id });
+});
+
+it('has the same blanks to fill in both languages', () => {
+  const blanks = (s: string) => [...s.matchAll(/\{\w+\}/g)].map(String).sort();
+  for (const key of Object.keys(en) as Key[]) expect(blanks(bn[key]), key).toEqual(blanks(en[key]));
+});
+
+it('speaks Bangla with Bangla digits, and falls back to English text', () => {
+  const { t, clock, duration, pick } = translator('bn');
+  expect(t('steps', { n: 13 })).toBe('১৩টি ধাপ');
+  expect(clock(312)).toBe('০৫:১২');
+  expect(duration(720, 900)).toBe('১২–১৫ মিনিট');
+  expect(pick('Only English')).toBe('Only English');
+  expect(translator('en').t('steps', { n: 1 })).toBe('1 step');
+  expect(translator('en').heat('medium-low')).toBe('Medium-low heat');
+});
+
+it('has Bangla for everything in the built-in recipes', () => {
+  for (const r of BUILTIN_RECIPES) {
+    expect(r.nameBn && r.descriptionBn, r.id).toBeTruthy();
+    for (const s of r.steps) {
+      expect(s.descriptionBn, `${r.id} ${s.id}`).toBeTruthy();
+      expect(!!s.doneWhenBn, `${r.id} ${s.id}`).toBe(!!s.doneWhen);
+      expect(s.stage, `${r.id} ${s.id}`).toBeTruthy();
+    }
+    for (const i of r.ingredients ?? []) {
+      expect(i.nameBn, i.name).toBeTruthy();
+      expect(!!i.amountBn, i.name).toBe(!!i.amount);
+    }
+  }
+});
+
+it('writes a page for sharing that says what the recipe says, safely', () => {
+  const html = '<head><title>App</title><meta name="description" content="x" /></head>';
+  const recipe: Recipe = { ...BUILTIN_RECIPES[0], id: 'x', name: 'Hot & "sour" </script>' };
+  const page = recipePage(html, recipe, '/chikook/');
+  expect(page).toContain('<title>Hot &amp; "sour"'.replace(/"/g, '&quot;'));
+  expect(page).toContain('content="https://murgifirm.github.io/chikook/r/x/"');
+  expect(page.match(/<\/script>/g)).toHaveLength(1);
+  expect(JSON.parse(page.match(/ld\+json">(.*?)<\/script>/)![1]).recipeInstructions).toHaveLength(13);
+});

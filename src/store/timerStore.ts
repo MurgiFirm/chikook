@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { isObject, jsonStorage, storage } from '../utils/storage';
 
 export type TimerStatus = 'running' | 'paused' | 'ringing';
 
@@ -11,12 +12,19 @@ export interface Timer {
   label: string;
   /** Seconds that Restart goes back to. */
   duration: number;
-  /** When a running timer finishes (ms since 1970). Saved, so closed time counts. */
+  /** When it finishes, or finished if ringing (ms since 1970). Saved, so closed time counts. */
   endsAt: number | null;
   /** Seconds left while paused. */
   remaining: number;
   status: TimerStatus;
 }
+
+/** Saved timers can be damaged; one that isn't whole would break every screen. */
+const isTimer = (t: unknown): t is Timer =>
+  isObject(t) &&
+  ['id', 'recipeId', 'dish', 'label'].every((k) => typeof t[k] === 'string') &&
+  ['stepId', 'duration', 'remaining'].every((k) => Number.isFinite(t[k])) &&
+  (t.status === 'running' ? Number.isFinite(t.endsAt) : t.status === 'paused' || t.status === 'ringing');
 
 export type TimerSpec = Pick<Timer, 'recipeId' | 'stepId' | 'dish' | 'label' | 'duration'>;
 
@@ -37,9 +45,6 @@ export const bySoonest = (timers: Timer[], now: number) =>
   [...timers].sort(
     (a, b) => Number(b.status === 'ringing') - Number(a.status === 'ringing') || secondsLeft(a, now) - secondsLeft(b, now)
   );
-
-/** What to call a timer: quick timers have no step. */
-export const timerName = (t: Timer) => (t.recipeId === 'quick' ? t.dish : `${t.dish} · Step ${t.stepId}`);
 
 /** The single timer older versions saved inside 'cooking-storage'. */
 export function legacyTimers(cookingJson: string | null, libraryJson: string | null): Timer[] {
@@ -85,8 +90,8 @@ interface TimerStore {
 
 // Read before anything else can overwrite the old saved data.
 const migrated =
-  localStorage.getItem('timers') === null
-    ? legacyTimers(localStorage.getItem('cooking-storage'), localStorage.getItem('recipe-library'))
+  storage.getItem('timers') === null
+    ? legacyTimers(storage.getItem('cooking-storage'), storage.getItem('recipe-library'))
     : [];
 
 export const useTimerStore = create<TimerStore>()(
@@ -129,13 +134,23 @@ export const useTimerStore = create<TimerStore>()(
           const now = Date.now();
           const done = (t: Timer) => t.status === 'running' && secondsLeft(t, now) <= 0;
           if (!get().timers.some(done)) return;
+          // Another open copy may have stopped it while this one was asleep.
+          void useTimerStore.persist.rehydrate();
           set((s) => ({
-            timers: s.timers.map((t) => (done(t) ? { ...t, status: 'ringing', remaining: 0, endsAt: null } : t)),
+            timers: s.timers.map((t) => (done(t) ? { ...t, status: 'ringing', remaining: 0 } : t)),
           }));
         },
       };
     },
-    { name: 'timers', partialize: (s) => ({ timers: s.timers }) }
+    {
+      name: 'timers',
+      storage: jsonStorage(),
+      partialize: (s) => ({ timers: s.timers }),
+      merge: (saved, current) => {
+        const timers = isObject(saved) && Array.isArray(saved.timers) ? saved.timers.filter(isTimer) : [];
+        return { ...current, timers };
+      },
+    }
   )
 );
 

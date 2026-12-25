@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { timerName, useTimerStore } from '../store/timerStore';
+import { translator } from '../i18n';
+import { useSettingsStore } from '../store/settingsStore';
+import { useTimerStore } from '../store/timerStore';
+import { timerWords } from '../timerWords';
 import { startAlarm, stopAlarm, unlockAudioOnFirstTap } from '../utils/alarm';
-import { notify } from '../utils/notify';
+import { clearNotification, notify } from '../utils/notify';
 
 /** Run once in the app: finishes timers, and rings while any timer is ringing. */
 export function useTimerAlerts() {
@@ -26,22 +29,26 @@ export function useTimerAlerts() {
     return stopAlarm;
   }, [ringing]);
 
-  // One notification for each timer that starts ringing, naming it.
+  // One phone alert for each timer that starts ringing, taken away once it is answered.
   const ringingIds = useTimerStore((s) =>
     s.timers.filter((t) => t.status === 'ringing').map((t) => t.id).join('|')
   );
   const announced = useRef(new Set<string>());
 
   useEffect(() => {
-    const ids = ringingIds ? ringingIds.split('|') : [];
-    const fresh = ids.filter((id) => !announced.current.has(id));
-    announced.current = new Set(ids);
-    for (const t of useTimerStore.getState().timers.filter((t) => fresh.includes(t.id))) {
-      void notify('⏰ Timer Done!', {
-        body: timerName(t),
-        tag: t.id,
-        icon: `${import.meta.env.BASE_URL}icons/icon-192x192.png`,
-      });
+    const ids = new Set(ringingIds ? ringingIds.split('|') : []);
+    const before = announced.current;
+    announced.current = ids;
+    const words = translator(useSettingsStore.getState().lang);
+    for (const timer of useTimerStore.getState().timers) {
+      if (ids.has(timer.id) && !before.has(timer.id)) {
+        void notify(words.t('timesUp'), {
+          body: timerWords(timer, words).name,
+          tag: timer.id,
+          icon: `${import.meta.env.BASE_URL}icons/icon-192x192.png`,
+        });
+      }
     }
+    for (const id of before) if (!ids.has(id)) void clearNotification(id);
   }, [ringingIds]);
 }

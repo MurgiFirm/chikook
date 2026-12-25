@@ -7,11 +7,14 @@ Live: https://murgifirm.github.io/chikook/
 
 ## What it does
 
-- Cook mode shows one step, readable from across the counter. "All steps" shows the list and ingredients.
+- Every recipe has its own page and link: ingredients to tick off, steps, video, share button.
+- The cooking screen shows one step, readable from across the counter, in the colour of what the pot is doing:
+  brown for frying, red for bhuna, amber for simmering, green when done.
 - Each step plays its part of the recipe video (muted; can be turned off to save data).
-- Named timers run side by side, survive a reload, and ring until stopped.
-- Recipes can be imported as JSON; the import screen shows the format.
-- Installs to the home screen and works offline, except the videos.
+- Named timers run side by side, survive a reload, and say how late you are.
+- English and Bangla, light and dark.
+- Recipes can be added as JSON; "Add your own recipe" shows an example.
+- Installs to the home screen, opens where you were cooking, and works offline, except the videos.
 
 A web app cannot promise to ring while the phone is locked. Keep it open while cooking.
 
@@ -38,7 +41,11 @@ Built with React, TypeScript, Vite, Zustand (saved in the browser; there is no s
 | `src/data/` | Built-in recipes and import checking |
 | `src/store/` | Recipes, progress, timers, settings |
 | `src/components/` | Screens |
-| `src/styles/main.scss` | All styling |
+| `src/i18n/` | Every word in English and Bangla |
+| `src/router.ts` | Pages, links and the phone's Back button |
+| `src/build/` | Writes a page per recipe, for sharing and search |
+| `src/styles/` | Styling: site, cooking screen, panels |
+| `src/brand.ts` | The app's name |
 
 Changes go through a pull request with the checks passing; screenshots for anything visible.
 Merging to `main` publishes the site.
