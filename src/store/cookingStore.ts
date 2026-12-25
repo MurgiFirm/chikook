@@ -71,14 +71,16 @@ export const useCookingStore = create<CookingStore>()(
         const index = steps.findIndex((s) => s.id === stepId);
         if (!recipe || index < 0) return;
 
-        // Any ticked step can be unticked; ticking goes in order.
+        // Steps are done in order, so unticking one also unticks those after it.
         const completed = !steps[index].completed;
         if (completed && !canTick(steps, stepId)) return;
+
+        const later = steps.slice(index).map((s) => s.id);
 
         set({
           progress: {
             ...get().progress,
-            [recipeId]: completed ? [...done, stepId] : done.filter((id) => id !== stepId),
+            [recipeId]: completed ? [...done, stepId] : done.filter((id) => !later.includes(id)),
           },
         });
 
@@ -88,9 +90,8 @@ export const useCookingStore = create<CookingStore>()(
           useTimerStore.getState().remove(timerId(recipeId, stepId));
           // The next step's timer starts by itself.
           if (next && !next.completed) startStepTimer(recipe, next);
-        } else if (next) {
-          // Undo the timer that ticking this step started.
-          useTimerStore.getState().remove(timerId(recipeId, next.id));
+        } else {
+          useTimerStore.getState().removeWhere((t) => t.recipeId === recipeId && later.includes(t.stepId));
         }
       },
 

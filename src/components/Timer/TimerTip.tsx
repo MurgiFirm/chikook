@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTimerNotification } from '../../hooks/useTimerNotification';
+import { useT } from '../../i18n';
 import { useSettingsStore } from '../../store/settingsStore';
 
 /**
@@ -7,6 +8,7 @@ import { useSettingsStore } from '../../store/settingsStore';
  * allow alerts at the moment they make sense.
  */
 const TimerTip: React.FC = () => {
+  const { t } = useT();
   const seen = useSettingsStore((s) => s.timerTipSeen);
   const dismiss = useSettingsStore((s) => s.seeTimerTip);
   const alarmSound = useSettingsStore((s) => s.alarmSound);
@@ -18,30 +20,30 @@ const TimerTip: React.FC = () => {
     <>
       {!alarmSound && (
         <div className="timer-tip">
-          <p><strong>Alarm sound is off.</strong></p>
-          <button type="button" className="timer-btn" onClick={() => setAlarmSound(true)}>Turn on</button>
+          <p><strong>{t('alarmOff')}</strong></p>
+          <button type="button" className="row-btn" onClick={() => setAlarmSound(true)}>{t('turnOn')}</button>
         </div>
       )}
       {!seen && (
         <div className="timer-tip">
           <p>
-            <strong>Keep this screen open. A locked phone may not ring.</strong>
-            {canAsk && ' Allow alerts to be told while you use other apps.'}
+            <strong>{t('tipKeepOpen')}</strong>
+            {canAsk && ` ${t('tipAllow')}`}
           </p>
           {canAsk && (
             <button
               type="button"
-              className="timer-btn solid"
+              className="row-btn main"
               onClick={() => {
                 void requestPermission();
                 dismiss();
               }}
             >
-              Allow alerts
+              {t('allowAlerts')}
             </button>
           )}
-          <button type="button" className="timer-btn" onClick={dismiss}>
-            {canAsk ? 'Not now' : 'OK'}
+          <button type="button" className="row-btn" onClick={dismiss}>
+            {t(canAsk ? 'notNow' : 'ok')}
           </button>
         </div>
       )}

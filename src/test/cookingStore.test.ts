@@ -35,11 +35,12 @@ describe('cooking steps', () => {
     expect(timers()).toEqual(['a:3']);
   });
 
-  it('lets any ticked step be unticked, in any order', () => {
-    tick('a', 1, 2, 3);
-    tick('a', 1); // untick the first
-    tick('a', 3); // the last can still be unticked
-    expect(done('a')).toEqual([2]);
+  it('unticks the steps after an unticked one, and stops their timers', () => {
+    tick('a', 1, 2);
+    expect(timers()).toEqual(['a:3']);
+    tick('a', 1);
+    expect(done('a')).toEqual([]);
+    expect(timers()).toEqual([]);
   });
 
   it('takes back the timer that a tick started', () => {

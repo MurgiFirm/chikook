@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { Timer } from 'lucide-react';
 import { APP_NAME } from './brand';
 import CookMode from './components/CookMode';
 import Home from './components/Home';
@@ -14,7 +13,7 @@ import { useTheme } from './hooks/useTheme';
 import { useTimerAlerts } from './hooks/useTimerAlerts';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useT } from './i18n';
-import { closePanel, goUp, navigate, openPanel, recipeUrl, useRoute } from './router';
+import { closePanel, navigate, recipeUrl, useRoute } from './router';
 import { useCookingStore } from './store/cookingStore';
 import { useRecipeStore } from './store/recipeStore';
 import { useSettingsStore } from './store/settingsStore';
@@ -58,22 +57,15 @@ function App() {
         <CookMode
           key={recipe.id}
           recipe={recipe}
-          onExit={() => goUp(recipeUrl(recipe.id))}
-          onAllSteps={() => goUp(recipeUrl(recipe.id))}
-          onSettings={() => openPanel('settings')}
           notice={
             awakeRefused &&
+            matchMedia('(pointer: coarse)').matches && // a computer locking is no surprise
             !hideAwakeNote && (
               <div className="notice" role="status">
                 <p>{t('screenMayLock')}</p>
-                <button type="button" className="timer-btn" onClick={() => setHideAwakeNote(true)}>{t('ok')}</button>
+                <button type="button" className="row-btn" onClick={() => setHideAwakeNote(true)}>{t('ok')}</button>
               </div>
             )
-          }
-          quickTimer={
-            <button type="button" className="cook-icon-btn" onClick={() => openPanel('timer')} aria-label={t('quickTimer')}>
-              <Timer />
-            </button>
           }
         />
       ) : route.page === 'home' ? (
@@ -82,7 +74,7 @@ function App() {
         <RecipePage key={route.id} id={route.id} />
       )}
 
-      <TimerBar />
+      {!cooking && <TimerBar />}
       {route.panel === 'timer' && <QuickTimer onClose={closePanel} />}
       <AnimatePresence>
         {route.panel === 'import' && (

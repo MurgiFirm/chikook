@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { formatDuration } from '../utils/duration';
 import { isObject, jsonStorage, storage } from '../utils/storage';
 
 export type TimerStatus = 'running' | 'paused' | 'ringing';
@@ -33,13 +32,6 @@ export const timerId = (recipeId: string, stepId: number) => `${recipeId}:${step
 
 export const secondsLeft = (t: Timer, now: number) =>
   t.status === 'running' && t.endsAt !== null ? Math.max(0, (t.endsAt - now) / 1000) : t.remaining;
-
-/** "Finished 25 min ago", so you know how far over the food is. */
-export function finishedAgo(t: Timer, now: number): string | null {
-  if (t.status !== 'ringing' || !t.endsAt) return null;
-  const minutes = Math.floor((now - t.endsAt) / 60000);
-  return minutes < 1 ? 'Finished just now' : `Finished ${formatDuration(minutes * 60)} ago`;
-}
 
 const running = (t: Timer, seconds: number): Timer => ({
   ...t,

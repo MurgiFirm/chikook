@@ -99,6 +99,7 @@ input[type='checkbox'] { accent-color: var(--action); }
   margin: 0 auto;
   padding: 0.5rem 1.125rem 2.5rem;
 
+  h1, h2 { font-stretch: 88%; }
   h1 { font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
   h2 { font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
 }
@@ -117,6 +118,7 @@ html.dark .facts.now { color: var(--masala); }
 }
 
 .brand {
+  font-stretch: 92%;
   margin-right: auto;
   min-height: 48px;
   display: inline-flex;
