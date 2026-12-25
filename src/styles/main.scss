@@ -559,6 +559,8 @@ body {
 
 .timer-row.paused .timer-value { color: var(--md-on-surface-variant); }
 
+.timer-ago { font-size: 1.25rem; font-weight: 700; }
+
 .timer-state { font-size: 0.875rem; font-weight: 700; text-transform: uppercase; }
 
 .timer-what {

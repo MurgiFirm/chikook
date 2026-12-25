@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { formatDuration } from '../utils/duration';
 
 export type TimerStatus = 'running' | 'paused' | 'ringing';
 
@@ -11,7 +12,7 @@ export interface Timer {
   label: string;
   /** Seconds that Restart goes back to. */
   duration: number;
-  /** When a running timer finishes (ms since 1970). Saved, so closed time counts. */
+  /** When it finishes, or finished if ringing (ms since 1970). Saved, so closed time counts. */
   endsAt: number | null;
   /** Seconds left while paused. */
   remaining: number;
@@ -24,6 +25,13 @@ export const timerId = (recipeId: string, stepId: number) => `${recipeId}:${step
 
 export const secondsLeft = (t: Timer, now: number) =>
   t.status === 'running' && t.endsAt !== null ? Math.max(0, (t.endsAt - now) / 1000) : t.remaining;
+
+/** "Finished 25 min ago", so you know how far over the food is. */
+export function finishedAgo(t: Timer, now: number): string | null {
+  if (t.status !== 'ringing' || t.endsAt === null) return null;
+  const minutes = Math.floor((now - t.endsAt) / 60000);
+  return minutes < 1 ? 'Finished just now' : `Finished ${formatDuration(minutes * 60)} ago`;
+}
 
 const running = (t: Timer, seconds: number): Timer => ({
   ...t,
@@ -130,7 +138,7 @@ export const useTimerStore = create<TimerStore>()(
           const done = (t: Timer) => t.status === 'running' && secondsLeft(t, now) <= 0;
           if (!get().timers.some(done)) return;
           set((s) => ({
-            timers: s.timers.map((t) => (done(t) ? { ...t, status: 'ringing', remaining: 0, endsAt: null } : t)),
+            timers: s.timers.map((t) => (done(t) ? { ...t, status: 'ringing', remaining: 0 } : t)),
           }));
         },
       };

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bySoonest, legacyTimers, secondsLeft, timerName, useTimerStore } from '../store/timerStore';
+import { bySoonest, finishedAgo, legacyTimers, secondsLeft, timerName, useTimerStore } from '../store/timerStore';
 import { formatClock } from '../utils/time';
 
 const spec = { recipeId: 'curry', stepId: 3, dish: 'Curry', label: 'Simmer', duration: 600 };
@@ -21,6 +21,19 @@ describe('timers', () => {
     store().start(spec);
     wait(90);
     expect(left()).toBe(510);
+  });
+
+  it('says how long ago it finished, even after being closed', () => {
+    store().start(spec);
+    wait(600);
+    store().tick();
+    expect(finishedAgo(timer(), Date.now())).toBe('Finished just now');
+    wait(25 * 60);
+    store().tick();
+    expect(finishedAgo(timer(), Date.now())).toBe('Finished 25 min ago');
+    store().addTime(id, 120);
+    expect(finishedAgo(timer(), Date.now())).toBeNull();
+    expect(left()).toBe(120);
   });
 
   it('stands still while paused', () => {
