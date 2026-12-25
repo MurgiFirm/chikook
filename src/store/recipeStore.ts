@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { BUILTIN_RECIPES, OLD_CURRY_ID, villageChickenCurry } from '../data/recipes';
 import type { Recipe } from '../data/recipes';
-import { repairSaved } from '../data/validateRecipe';
+import { repairSaved, savedRecipes } from '../data/validateRecipe';
+import { isObject, jsonStorage } from '../utils/storage';
 
 const isBuiltin = (id: string) => BUILTIN_RECIPES.some((r) => r.id === id);
 
@@ -74,12 +75,13 @@ export const useRecipeStore = create<RecipeLibraryStore>()(
     },
     {
       name: 'recipe-library',
+      storage: jsonStorage(),
       version: 1,
       partialize: ({ custom, hidden, activeRecipeId }) => ({ custom, hidden, activeRecipeId }),
       // Older versions stored every recipe, the built-in one included.
       migrate: (saved) => {
         const old = saved as { recipes?: Recipe[]; activeRecipeId?: string | null };
-        const recipes = old.recipes ?? [];
+        const recipes = savedRecipes(old.recipes);
         return {
           // Dropping the old curry is how people who saved it get the corrected one.
           custom: recipes.filter((r) => r.id !== OLD_CURRY_ID && !isBuiltin(r.id)).map(repairSaved),
@@ -88,7 +90,12 @@ export const useRecipeStore = create<RecipeLibraryStore>()(
         } as Saved as RecipeLibraryStore;
       },
       merge: (saved, current) => {
-        const s = { custom: [], hidden: [], activeRecipeId: null, ...(saved as Partial<Saved>) };
+        const old = isObject(saved) ? saved : {};
+        const s: Saved = {
+          custom: savedRecipes(old.custom),
+          hidden: Array.isArray(old.hidden) ? old.hidden : [],
+          activeRecipeId: typeof old.activeRecipeId === 'string' ? old.activeRecipeId : null,
+        };
         // Someone who deleted the old curry doesn't get the new one pushed back.
         s.hidden = s.hidden.map((id) => (id === OLD_CURRY_ID ? villageChickenCurry.id : id));
         return { ...current, ...s, recipes: combine(s.custom, s.hidden) };

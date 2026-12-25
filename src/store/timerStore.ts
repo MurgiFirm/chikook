@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { formatDuration } from '../utils/duration';
+import { isObject, jsonStorage, storage } from '../utils/storage';
 
 export type TimerStatus = 'running' | 'paused' | 'ringing';
 
@@ -19,6 +20,13 @@ export interface Timer {
   status: TimerStatus;
 }
 
+/** Saved timers can be damaged; one that isn't whole would break every screen. */
+const isTimer = (t: unknown): t is Timer =>
+  isObject(t) &&
+  ['id', 'recipeId', 'dish', 'label'].every((k) => typeof t[k] === 'string') &&
+  ['stepId', 'duration', 'remaining'].every((k) => Number.isFinite(t[k])) &&
+  (t.status === 'running' ? Number.isFinite(t.endsAt) : t.status === 'paused' || t.status === 'ringing');
+
 export type TimerSpec = Pick<Timer, 'recipeId' | 'stepId' | 'dish' | 'label' | 'duration'>;
 
 export const timerId = (recipeId: string, stepId: number) => `${recipeId}:${stepId}`;
@@ -28,7 +36,7 @@ export const secondsLeft = (t: Timer, now: number) =>
 
 /** "Finished 25 min ago", so you know how far over the food is. */
 export function finishedAgo(t: Timer, now: number): string | null {
-  if (t.status !== 'ringing' || t.endsAt === null) return null;
+  if (t.status !== 'ringing' || !t.endsAt) return null;
   const minutes = Math.floor((now - t.endsAt) / 60000);
   return minutes < 1 ? 'Finished just now' : `Finished ${formatDuration(minutes * 60)} ago`;
 }
@@ -93,8 +101,8 @@ interface TimerStore {
 
 // Read before anything else can overwrite the old saved data.
 const migrated =
-  localStorage.getItem('timers') === null
-    ? legacyTimers(localStorage.getItem('cooking-storage'), localStorage.getItem('recipe-library'))
+  storage.getItem('timers') === null
+    ? legacyTimers(storage.getItem('cooking-storage'), storage.getItem('recipe-library'))
     : [];
 
 export const useTimerStore = create<TimerStore>()(
@@ -143,7 +151,15 @@ export const useTimerStore = create<TimerStore>()(
         },
       };
     },
-    { name: 'timers', partialize: (s) => ({ timers: s.timers }) }
+    {
+      name: 'timers',
+      storage: jsonStorage(),
+      partialize: (s) => ({ timers: s.timers }),
+      merge: (saved, current) => {
+        const timers = isObject(saved) && Array.isArray(saved.timers) ? saved.timers.filter(isTimer) : [];
+        return { ...current, timers };
+      },
+    }
   )
 );
 
