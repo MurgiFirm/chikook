@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { recipePage } from '../build/recipePages';
+import { existsSync } from 'node:fs';
+import { homePage, recipePage } from '../build/recipePages';
 import { BUILTIN_RECIPES, type Recipe } from '../data/recipes';
 import { translator } from '../i18n';
 import { bn, en, type Key } from '../i18n/strings';
@@ -88,4 +89,13 @@ it('writes a page for sharing that says what the recipe says, safely', () => {
   expect(page).toContain('content="https://murgifirm.github.io/chikook/r/x/"');
   expect(page.match(/<\/script>/g)).toHaveLength(1);
   expect(JSON.parse(page.match(/ld\+json">(.*?)<\/script>/)![1]).recipeInstructions).toHaveLength(13);
+});
+
+it('has a preview picture for every shared link', () => {
+  const html = '<head><title>App</title><meta name="description" content="x" /></head>';
+  for (const page of [homePage(html, '/chikook/'), ...BUILTIN_RECIPES.map((r) => recipePage(html, r, '/chikook/'))]) {
+    const images = [...page.matchAll(/og:image" content="https:\/\/murgifirm\.github\.io\/chikook\/(.*?)"/g)];
+    expect(images).toHaveLength(1);
+    expect(existsSync(`public/${images[0][1]}`), `${images[0][1]} is missing: npm run previews`).toBe(true);
+  }
 });
