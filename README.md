@@ -1,5 +1,7 @@
 # ChefTimer
 
+![Two ChefTimer screens: what to add in this step, and a running timer](public/og/home.jpg)
+
 A phone web app for cooking chicken with your hands full: one step at a time in large text,
 a short video clip of each step, and several timers at once.
 
@@ -32,6 +34,7 @@ npm run dev      # http://localhost:5173
 npm test
 npm run lint
 npm run build
+npm run previews # redraw the shared-link pictures (public/og); needs Chrome
 ```
 
 Built with React, TypeScript, Vite, Zustand (saved in the browser; there is no server) and vite-plugin-pwa.

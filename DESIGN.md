@@ -40,3 +40,5 @@ Bangla gets more line height, no tightening, slightly smaller step sizes.
 - Swiping only looks around; it never marks a step done. "Start from here" does, and says so.
 - Nothing is drawn over YouTube's player, and it is at least 200px tall.
 - Motion says what changed (step slides, clock grows, tick draws). Reduced motion turns it off.
+
+Shared links get their own picture (`public/og`, drawn by `npm run previews` from the real cooking screen with videos off, so no recipe photo is copied). A test fails if a recipe has none.
